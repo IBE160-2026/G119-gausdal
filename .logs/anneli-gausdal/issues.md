@@ -45,3 +45,6 @@
 
 - [ ] 2026-11-27 [velge-mal-og-legge-inn-startverdier](992-2026-11-27-12-23-16-velge-mal-og-legge-inn-startverdier.md) — Anneli: åpne `/oppsett/mal` i en ekte nettleser, bekreft feilmelding uten poengmål, at "Ferdig" sender til Hjem, og at forhåndsutfylling virker ved gjenbesøk
 - [ ] 2026-11-27 [velge-mal-og-legge-inn-startverdier](992-2026-11-27-12-23-16-velge-mal-og-legge-inn-startverdier.md) — sette `1-5-velge-mål-og-legge-inn-startverdier` til `done` i `sprint-status.yaml` når Anneli har bekreftet manuelt i nettleser (spec-filens status er allerede `done`)
+
+- [ ] 2026-11-28 [hjem-med-startsaldo](991-2026-11-28-18-55-00-hjem-med-startsaldo.md) — kjøre en flerreviewer-kodegjennomgang (`bmad-code-review` el.) mot Story 1.6-diffen før den settes til `done`
+- [ ] 2026-11-28 [hjem-med-startsaldo](991-2026-11-28-18-55-00-hjem-med-startsaldo.md) — Anneli: åpne Hjem i en ekte nettleser (fremdriftsbar, kort-layout, mørk modus, skjermleser) og bekreft visuelt; sett `1-6-hjem-med-startsaldo` til `done` i `sprint-status.yaml` når bekreftet

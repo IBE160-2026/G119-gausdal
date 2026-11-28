@@ -206,3 +206,116 @@ h1 {
   background-color: var(--farge-ink-disabled);
   color: var(--farge-on-accent);
 }
+
+/* Story 1.6: Hjems hovedtall-kort, se
+   src/app/components/hovedtallkort.tsx. Samme kort-oppskrift som
+   DESIGN.mds components.card (surface-raised, rounded/md, spacing/4). */
+.hovedtallkort {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-4);
+  background-color: var(--farge-surface-raised);
+  border-radius: var(--rounded-md);
+}
+
+.hovedtallkort__tall {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-display);
+  line-height: var(--line-height-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.hovedtallkort__meta {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-meta);
+  line-height: var(--line-height-meta);
+  color: var(--farge-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Story 1.6: gjenbrukbar fremdriftsbar, se
+   src/app/components/fremdriftsbar.tsx. DESIGN.mds components.progress-bar
+   (trackColor = border-hairline, transferredColor = accent, pendingColor =
+   pending, rounded/full, 12 px høyde). */
+.fremdriftsbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.fremdriftsbar__spor {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  background-color: var(--farge-border-hairline);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+}
+
+.fremdriftsbar__overfort {
+  height: 100%;
+  background-color: var(--farge-accent);
+}
+
+.fremdriftsbar__ventende {
+  height: 100%;
+  background-color: var(--farge-pending);
+}
+
+.fremdriftsbar__forklaring {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-meta);
+  line-height: var(--line-height-meta);
+  color: var(--farge-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Story 1.6: Hjems tempolinje (fast tekst, se src/app/(app)/page.tsx). */
+.tempolinje {
+  margin: var(--spacing-3) 0 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-meta);
+  line-height: var(--line-height-meta);
+  color: var(--farge-ink-secondary);
+}
+
+/* Story 1.6: mål-kort-liste og -kort, se src/app/components/malkort.tsx. */
+.malkort-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-4);
+}
+
+.malkort {
+  padding: var(--spacing-4);
+  background-color: var(--farge-surface-raised);
+  border-radius: var(--rounded-md);
+}
+
+.malkort__tittel {
+  margin: 0 0 var(--spacing-1);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
+}
+
+.malkort__status {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-body);
+  color: var(--farge-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}

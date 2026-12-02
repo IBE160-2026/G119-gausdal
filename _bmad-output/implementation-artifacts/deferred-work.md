@@ -41,3 +41,27 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-5-velge-mal-og-legge-inn-startverdier.md`
   summary: Trekk ut en delt hjelpefunksjon for "slå opp BrukerKort, bygg et kortKoder-sett"-logikken som i dag er nær-duplisert i `src/app/oppsett/mal/page.tsx` (visningsgating) og `src/app/oppsett/mal/handlinger.ts` (sikkerhets-revalidering).
   evidence: Reelt, men de to stedene tjener ulike formål (visning vs. autoritativ server-sjekk) og duplikasjonen er bare 3 linjer — en beskjeden, ikke-blokkerende forbedring. Funnet av blind-hunter.
+
+- source_spec: none
+  summary: "Slett konto"-delen av Story 1.7 (bunnark med bekreftelse, full sletting av BrukerProfil/BrukerKort/kontoen selv, NFR-9/AR-8) utsettes til egen historie.
+  evidence: Story 1.7 i epics.md dekker to uavhengig leverbare deler — (A) redigere kort/mål/startverdier på Meg-fanen og (B) slette konto. Brukeren valgte å dele og bygge (A) først; (B) er en egen, uavhengig destruktiv flyt som kan bygges/gjennomgås separat.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-meg-endre-oppsett-og-saldoer.md`
+  summary: `(app)/page.tsx` (Hjem) og `(app)/meg/page.tsx` returnerer bare `null` (blank side, ingen melding) hvis `BrukerProfil` mangler/`poengmal` er `null`, og ingen av dem fanger en kastet feil fra sitt `Promise.all`-kall (bare håndterer "kallet lyktes men ga ufullstendig data", ikke "kallet kastet").
+  evidence: Reelt, men pre-eksisterende mønster fra Story 1.6 (ikke innført av Story 1.7, som bare kopierte det samme mønsteret til Meg). "Skal ikke skje" siden `(app)/layout.tsx` redirecter ellers — en forbigående DB-feil i det nøyaktige vinduet mellom layoutets sjekk og siden selv ville likevel vise en tom side uten forklaring. Funnet av blind-hunter og edge-case-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-meg-endre-oppsett-og-saldoer.md`
+  summary: `SaldoForm` sender `poengmal`/`harCompanionTicket`/`harFlyPremium` fra faste props satt ved første rendering — redigerer brukeren samme profil i en annen fane samtidig, kan et "Lagre"-klikk i denne fanen overskrive en nyere verdi med en gammel (lost update, ingen optimistisk låsing).
+  evidence: Samme lav-sannsynlighet-vurdering som det identiske, allerede utsatte funnet for `oppsett-form.tsx` i Story 1.4s deferred-work.md-oppføring over: én bruker, ett oppsett, ingen samtidighetslåsing krevd av noe AD/AC. Funnet av blind-hunter og edge-case-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-meg-endre-oppsett-og-saldoer.md`
+  summary: `saldo-form.tsx`s egen klient-logikk (feltfeil-visning, forhåndsutfylling, knapp-tilstand) har ingen automatisert test utover det den nye `tests/meg-page.test.ts` (fra samme review-runde) dekker for `page.tsx`.
+  evidence: Krever `@testing-library/react`/jsdom, som prosjektet bevisst ikke har (samme grense allerede utsatt i Story 1.2s deferred-work.md-oppføring om komponenttest-infrastruktur). Funnet av blind-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-meg-endre-oppsett-og-saldoer.md`
+  summary: `SaldoForm`s faste videresending av `harCompanionTicket`/`harFlyPremium` til `lagreMal()` er utestet — en ombyttet eller droppet verdi i payloaden ville ikke blitt fanget av noen eksisterende test.
+  evidence: Krever enten `@testing-library/react` (ikke installert) eller en `lagreMal`-enhetstest med mocket `db` — den siste er gjennomførbar, men rører kode utenfor denne diffen (`src/app/oppsett/mal/handlinger.ts` er gjenbrukt uendret per spec-ens Boundaries). Funnet og selv vurdert av verification-gap-reviewer, bekreftet av meg.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-meg-endre-oppsett-og-saldoer.md`
+  summary: `AMEX_ELITE_KODE`/`MASTERCARD_PREMIUM_KODE` er nå hardkodet i fire filer (`(app)/page.tsx`, `(app)/meg/page.tsx`, `oppsett/mal/handlinger.ts`, og en inline-literal i `oppsett/mal/page.tsx`) i stedet for én delt konstant/modul.
+  evidence: Pre-eksisterende duplisering fra Story 1.5/1.6 — Story 1.7 la bare til en fjerde forekomst av samme mønster, endret ikke noe. Endres kortkodene én plass, må de endres fire steder. Funnet av blind-hunter.

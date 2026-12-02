@@ -56,11 +56,14 @@ Spec-filens `status: 'done'`. `sprint-status.yaml` har `1-8-meg-se-e-post-og-
 bytte-passord` på `review` — venter på Annelis egen nettleser-bekreftelse.
 
 ### Åpne punkter
-- Anneli bør selv bekrefte e-post-visningen og passordbytte-skjemaet i en ekte nettleser
-  (feltfeil, "Passord byttet."-meldingen, at hun forblir innlogget) før `1-8-…` settes til
-  `done` i `sprint-status.yaml`.
 - `ByttPassordForm`s egen klient-logikk er utestet (samme `@testing-library`-grense som
   `SaldoForm` i Story 1.7) — se `deferred-work.md`.
 - Ikke pushet til GitHub ennå (venter på eksplisitt forespørsel, som alltid).
 
 Speiles i `issues.md`.
+
+**Oppdatering samme dag, kl. 14:39:** Anneli bekreftet selv i en ekte nettleser — byttet
+passord på `petter@eksempel.test` (til et nytt, ekte passord hun nå bruker selv). Prøvde
+først med to ulike nye passord og fikk riktig feilmelding om at de ikke var like, deretter
+et gyldig bytte som lyktes. `1-8-meg-se-e-post-og-bytte-passord` satt til `done` i
+`sprint-status.yaml`.

@@ -65,3 +65,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-7-meg-endre-oppsett-og-saldoer.md`
   summary: `AMEX_ELITE_KODE`/`MASTERCARD_PREMIUM_KODE` er nå hardkodet i fire filer (`(app)/page.tsx`, `(app)/meg/page.tsx`, `oppsett/mal/handlinger.ts`, og en inline-literal i `oppsett/mal/page.tsx`) i stedet for én delt konstant/modul.
   evidence: Pre-eksisterende duplisering fra Story 1.5/1.6 — Story 1.7 la bare til en fjerde forekomst av samme mønster, endret ikke noe. Endres kortkodene én plass, må de endres fire steder. Funnet av blind-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-8-meg-se-e-post-og-bytte-passord.md`
+  summary: `ByttPassordForm`s egen klient-logikk (feltfeil-visning, "er de nye passordene like"-sjekken, bekreftelsesmelding) har ingen automatisert test.
+  evidence: Samme `@testing-library/react`-grense som allerede utsatt for `SaldoForm` i Story 1.7s deferred-work.md-oppføring — prosjektet har bevisst ikke denne infrastrukturen (se også Story 1.2s opprinnelige oppføring). Alle fire scenarier (vis e-post, gyldig bytte, feil nåværende passord, for kort nytt passord) er i stedet verifisert direkte mot Better Auths ekte `/api/auth/change-password`-endepunkt i Docker.

@@ -15,6 +15,7 @@ Bruker kan opprette konto, logge inn, velge kort og mål, legge inn startverdier
 - Story 1.5: Velge mål og legge inn startverdier
 - Story 1.6: Hjem med startsaldo
 - Story 1.7: Meg: endre oppsett, oppdatere saldoer og slette konto
+- Story 1.8: Meg: se e-post og bytte passord
 
 ## Requirements & Constraints
 

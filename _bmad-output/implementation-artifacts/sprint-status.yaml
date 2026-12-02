@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 13:50
-last_updated: 12-02-2026 21:57
+last_updated: 12-02-2026 22:07
 project: G119-gausdal
 project_key: NOKEY
 tracking_system: file-system
@@ -49,7 +49,7 @@ development_status:
   epic-2: in-progress
   2-1-satser-og-butikker-som-data: done
   2-2-regelmotor-for-kortpoeng: done
-  2-3-regelmotor-for-trumf-poeng: backlog
+  2-3-regelmotor-for-trumf-poeng: done
   2-4-registrere-kjøp-med-skjema-og-se-poengfordelingen: backlog
   2-5-se-kjøpslisten: backlog
   2-6-rette-og-slette-et-kjøp: backlog

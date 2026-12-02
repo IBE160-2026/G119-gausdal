@@ -69,3 +69,19 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-8-meg-se-e-post-og-bytte-passord.md`
   summary: `ByttPassordForm`s egen klient-logikk (feltfeil-visning, "er de nye passordene like"-sjekken, bekreftelsesmelding) har ingen automatisert test.
   evidence: Samme `@testing-library/react`-grense som allerede utsatt for `SaldoForm` i Story 1.7s deferred-work.md-oppføring — prosjektet har bevisst ikke denne infrastrukturen (se også Story 1.2s opprinnelige oppføring). Alle fire scenarier (vis e-post, gyldig bytte, feil nåværende passord, for kort nytt passord) er i stedet verifisert direkte mot Better Auths ekte `/api/auth/change-password`-endepunkt i Docker.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-1-satser-og-butikker-som-data.md`
+  summary: `Sats` overskriver (ikke versjonerer) en satsendring i samme rad — i spenning med `gyldigFra`/`gyldigTil`-feltene, som ser ut til å støtte flere tidsavgrensede rate-perioder. Hvis en fremtidig regelmotor (2.2/2.3/2.6) skal beregne poeng for et gammelt kjøp på nytt (f.eks. ved redigering), ville den i dag bruke DAGENS sats, ikke satsen som gjaldt på kjøpstidspunktet.
+  evidence: Reelt designspørsmål, men avhenger av hvordan 2.2/2.3 faktisk kommer til å lese `Sats` — ukjent før de bygges, og denne historien bygger bevisst ikke regelmotoren. Funnet av blind-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-1-satser-og-butikker-som-data.md`
+  summary: `Butikk` har ingen `kildeUrl`/`verifisertDato`-ekvivalent, selv om `amexGodtas` er eksplisitt uverifisert (`docs/verifiseringsliste.md` punkt 6) — statusen lever bare i en kodekommentar, ikke i spørrbar data slik `Sats.verifisertDato` gjør.
+  evidence: AR-4 definerer verifiseringsfeltene eksplisitt for `Sats`, ikke for `Butikk` — epics.mds egen AC for Butikk krever bare `amexGodtas`. Matcher eksisterende, allerede godkjent kravavgrensning, men en rimelig fremtidig forbedring. Funnet av blind-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-1-satser-og-butikker-som-data.md`
+  summary: `Sats.poengtype` er en ren `String` uten database-enum/CHECK-constraint — en fremtidig skrivefeil i en ny rad (f.eks. `"KORTPOEN"`) ville blitt lagret uten varsel.
+  evidence: Ingen kode leser `poengtype` ennå (regelmotoren bygges først i 2.2/2.3), så risikoen er ikke reell før den koden finnes. Funnet av blind-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-1-satser-og-butikker-som-data.md`
+  summary: Ingen `$transaction` rundt de enkeltvise `upsert`-kallene i `seedSatser()`/`seedButikker()` — en feil midtveis i en reseed kunne gi en delvis oppdatert ratetabell uten rollback.
+  evidence: Identisk, uendret mønster i `seedKort()` fra før denne historien — ikke noe nytt innført her. Funnet av blind-hunter.

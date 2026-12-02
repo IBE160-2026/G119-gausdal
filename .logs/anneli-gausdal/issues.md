@@ -54,3 +54,6 @@
 - [ ] 2026-12-02 [meg-endre-oppsett-og-saldoer](990-2026-12-02-10-22-00-meg-endre-oppsett-og-saldoer.md) — "Slett konto"-delen av Story 1.7 (bunnark med bekreftelse, full sletting av data, NFR-9/AR-8) er en egen, ikke påbegynt historie — se `deferred-work.md`
 
 - [x] 2026-12-02 [meg-se-e-post-og-bytte-passord](989-2026-12-02-10-44-00-meg-se-e-post-og-bytte-passord.md) — Anneli: åpne Meg i en ekte nettleser, bekreft e-post-visningen og bytt passord selv (feltfeil, "Passord byttet."-meldingen, at hun forblir innlogget); sett `1-8-meg-se-e-post-og-bytte-passord` til `done` i `sprint-status.yaml` når bekreftet (løst 2026-12-02: Anneli byttet passord selv i nettleseren — feilmeldingen for ulike nye passord vist korrekt, byttet lyktes)
+
+- [ ] 2026-12-02 [satser-og-butikker-som-data](988-2026-12-02-15-04-27-satser-og-butikker-som-data.md) — Anneli: verifisere Amex-akseptanse i de ni Trumf-butikkene (docs/verifiseringsliste.md punkt 6) — seedet som `amexGodtas: true` på alle ni, men kun en tolkning av vedleggets generelle regel, ikke bekreftet per butikk
+- [ ] 2026-12-02 [satser-og-butikker-som-data](988-2026-12-02-15-04-27-satser-og-butikker-som-data.md) — kjøre en flerreviewer-kodegjennomgang (`bmad-code-review` el.) mot Story 2.1-diffen før den settes til `done` i `sprint-status.yaml`

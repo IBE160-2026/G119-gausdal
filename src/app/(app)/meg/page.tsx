@@ -4,18 +4,20 @@ import { db } from '../../db';
 import { formaterDato, formaterTall } from '../../norsk-format';
 import LoggUtKnapp from './logg-ut-knapp';
 import SaldoForm from './saldo-form';
+import ByttPassordForm from './bytt-passord-form';
 
 const AMEX_ELITE_KODE = 'amex-elite';
 const MASTERCARD_PREMIUM_KODE = 'mastercard-premium';
 
-// FR-2 / FR-3 / FR-4 / FR-5 / FR-6: Meg er en ekte Server Component (Story
-// 1.3s plassholder er historisk) — henter BrukerProfil+BrukerKort via
-// krevSesjon()+db, samme mønster som (app)/page.tsx (Hjem) og
-// oppsett/page.tsx. Viser en lesbar oppsummering av kort/Trumf/
-// SkyTeam/mål, en "Endre oppsett"-lenke til de eksisterende /oppsett-/
-// /oppsett/mal-skjemaene (uendret, de håndterer forhåndsutfylling selv —
-// se spec-1-7 Boundaries), SaldoForm-widgeten for de fire startverdiene,
-// og LoggUtKnapp.
+// FR-1 / FR-2 / FR-3 / FR-4 / FR-5 / FR-6: Meg er en ekte Server Component
+// (Story 1.3s plassholder er historisk) — henter BrukerProfil+BrukerKort
+// via krevSesjon()+db, samme mønster som (app)/page.tsx (Hjem) og
+// oppsett/page.tsx. Viser kontoens e-post (fra sesjonen, ingen ny
+// database-spørring) + ByttPassordForm (spec-1-8), en lesbar oppsummering
+// av kort/Trumf/SkyTeam/mål, en "Endre oppsett"-lenke til de eksisterende
+// /oppsett-/oppsett/mal-skjemaene (uendret, de håndterer forhåndsutfylling
+// selv — se spec-1-7 Boundaries), SaldoForm-widgeten for de fire
+// startverdiene, og LoggUtKnapp.
 export default async function MegSide() {
   const sesjon = await krevSesjon();
   const brukerId = sesjon.user.id;
@@ -52,6 +54,12 @@ export default async function MegSide() {
   return (
     <main>
       <h1>Meg</h1>
+
+      <section>
+        <h2>Konto</h2>
+        <p>E-post: {sesjon.user.email}</p>
+        <ByttPassordForm />
+      </section>
 
       <section>
         <h2>Oppsett</h2>

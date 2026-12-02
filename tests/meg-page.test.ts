@@ -35,6 +35,13 @@ vi.mock('../src/app/(app)/meg/logg-ut-knapp', () => ({
   default: () => null,
 }));
 
+// Spec-1-8: samme begrunnelse som logg-ut-knapp.tsx over — importerer også
+// authClient via '@/app/auth-client', som '@/*'-aliaset ikke løser i
+// vitest.config.ts.
+vi.mock('../src/app/(app)/meg/bytt-passord-form', () => ({
+  default: () => null,
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
@@ -52,12 +59,12 @@ const BRUKER_PROFIL_BASE = {
   updatedAt: new Date('2026-11-28T12:00:00Z'),
 };
 
-describe('MegSide (spec-1-7)', () => {
+describe('MegSide (spec-1-7/1-8)', () => {
   beforeEach(() => {
     findUniqueMock.mockReset();
     findManyMock.mockReset();
     krevSesjonMock.mockReset();
-    krevSesjonMock.mockResolvedValue({ user: { id: 'bruker-1' } });
+    krevSesjonMock.mockResolvedValue({ user: { id: 'bruker-1', email: 'bruker1@eksempel.test' } });
   });
 
   it('viser IKKE Companion Ticket/Fly Premium når flagget er satt men kortet ikke lenger finnes', async () => {
@@ -84,5 +91,17 @@ describe('MegSide (spec-1-7)', () => {
 
     expect(html).toContain('Companion Ticket: Ja');
     expect(html).toContain('Fly Premium: Ja');
+  });
+
+  // Spec-1-8: regresjonsvern for Konto-seksjonens e-post-linje — uten
+  // denne ville et bytte av feil felt (eller en fjernet linje) ikke blitt
+  // fanget, siden ingen tidligere test rørte Konto-delen.
+  it('viser innlogget brukers e-post i Konto-seksjonen', async () => {
+    findUniqueMock.mockResolvedValueOnce(BRUKER_PROFIL_BASE);
+    findManyMock.mockResolvedValueOnce([]);
+
+    const html = renderToStaticMarkup(await MegSide());
+
+    expect(html).toContain('E-post: bruker1@eksempel.test');
   });
 });

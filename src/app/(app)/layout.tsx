@@ -1,42 +1,23 @@
 import type { ReactNode } from 'react';
-import { redirect } from 'next/navigation';
-import { krevSesjon } from '../krev-sesjon';
-import { db } from '../db';
+import { krevFullfortOppsett } from '../krev-sesjon';
 import NedreNavigasjon from '../components/nedre-navigasjon';
 
 // AR-8 / UX-DR3: beskyttet rutegruppe for Hjem, Før kjøp, Kjøp og Meg.
-// Sesjonen sjekkes server-side her — uinnlogget bruker omdirigeres til
-// /logg-inn før noe av innholdet rendres. Fanelinjen hører bare til denne
-// gruppen (Oppsett har ingen fanelinje, se src/app/oppsett/page.tsx).
+// Fanelinjen hører bare til denne gruppen (Oppsett og /registrer-kjop har
+// ingen fanelinje, se src/app/oppsett/page.tsx og src/app/registrer-kjop/
+// page.tsx — begge bruker samme krevFullfortOppsett()-sjekk direkte).
 //
 // Story 1.5: tetter et reelt, allerede utløsbart hull — logg-inn/page.tsx
 // sender alltid rett til "/" uansett oppsett-status. En bruker som gjør
 // Story 1.4s steg, lukker appen, og logger inn igjen, landet før dette på
-// Hjem med poengmal/startverdiene fortsatt null. Sjekker derfor BrukerProfil
-// her og omdirigerer til riktig oppsett-steg hvis ufullført, før noe av
-// innholdet (eller NedreNavigasjon) rendres.
+// Hjem med poengmal/startverdiene fortsatt null.
+//
+// Story 2.4: BrukerProfil/poengmal-sjekken+redirect som før lå inline her
+// er flyttet til krev-sesjon.ts' krevFullfortOppsett() for gjenbruk fra
+// /registrer-kjop (ren refaktorering, uendret oppførsel — se
+// tests/krev-sesjon.test.ts for sjekkens dekning).
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const sesjon = await krevSesjon();
-
-  let brukerProfil: Awaited<ReturnType<typeof db.brukerProfil.findUnique>>;
-  try {
-    brukerProfil = await db.brukerProfil.findUnique({
-      where: { brukerId: sesjon.user.id },
-    });
-  } catch {
-    // Fail closed, samme filosofi som krevSesjon(): en forbigående DB-feil
-    // her skal aldri rendre beskyttet innhold — /oppsett er et trygt,
-    // idempotent fallback (ny lagring der er en vanlig upsert).
-    redirect('/oppsett');
-  }
-
-  if (!brukerProfil) {
-    redirect('/oppsett');
-  }
-
-  if (brukerProfil.poengmal === null) {
-    redirect('/oppsett/mal');
-  }
+  await krevFullfortOppsett();
 
   return (
     <>

@@ -30,6 +30,8 @@ model User {
   // spec-1-4 Boundaries).
   brukerKort    BrukerKort[]
   brukerProfil  BrukerProfil?
+  // Story 2.4 (AR-6): registrerte kjøp.
+  kjop          Kjop[]
 
   @@unique([email])
   @@map("user")
@@ -90,6 +92,8 @@ model Kort {
   kode       String       @unique
   navn       String
   brukerKort BrukerKort[]
+  // Story 2.4 (AR-6): kjøp registrert med dette kortet.
+  kjop       Kjop[]
 
   @@map("kort")
 }
@@ -162,6 +166,8 @@ model Sats {
   gyldigTil      DateTime?
   kildeUrl       String?
   verifisertDato DateTime?
+  // Story 2.4 (AR-6): Poengtransaksjon-rader som faktisk brukte denne satsen.
+  poengtransaksjoner Poengtransaksjon[]
 
   // Story 2.1: ingen enkelt felt er unikt (to kort kan begge ha
   // poengtype "KORTPOENG" med forskjellig kilde) — (kilde, poengtype) er
@@ -179,4 +185,50 @@ model Butikk {
   amexGodtas Boolean
 
   @@map("butikk")
+}
+
+// Story 2.4 (AR-6, FR-8): et registrert kjøp. `butikk` er et fritt
+// navnefelt (ikke en FK til `Butikk`) — handlinger.ts slår alltid opp
+// `Butikk.findUnique({ where: { navn } })` ved lagring for å avgjøre
+// Trumf-berettigelse, uavhengig av om navnet kom fra et av de ni raske
+// valgene eller "Annen butikk"-fritekst (se spec-2-4 Boundaries). Ingen
+// `onDelete` på `kortId` (samme uendrede mønster som `BrukerKort.kortId`)
+// — et kjøp skal ikke kunne henge igjen med et kort som er slettet fra
+// katalogen uten at det er et bevisst valg.
+model Kjop {
+  id                 String             @id @default(uuid())
+  brukerId           String
+  bruker             User               @relation(fields: [brukerId], references: [id], onDelete: Cascade)
+  belopOre           Int
+  butikk             String
+  kortId             String
+  kort               Kort               @relation(fields: [kortId], references: [id])
+  kjopsdato          DateTime
+  trippelTrumf       Boolean
+  createdAt          DateTime           @default(now())
+  poengtransaksjoner Poengtransaksjon[]
+
+  @@index([brukerId])
+  @@map("kjop")
+}
+
+// Story 2.4 (AR-6, FR-16): alltid to rader per `Kjop` (kilde = "KORT" og
+// "TRUMF"), også når Trumf-delen er 0 fordi butikken er utenfor de ni —
+// ingen unntak, se spec-2-4 Boundaries. `satsId` er `null` spesifikt når
+// Trumf-bonusen ble tvunget til 0 (ingen sats faktisk brukt), `SetNull`
+// hvis satsen selv senere skulle bli slettet. `trumfKronerOre` er bare
+// satt på TRUMF-raden (Trumf-kroner opptjent på dette kjøpet), `null` på
+// KORT-raden og når Trumf-delen er 0.
+model Poengtransaksjon {
+  id             String   @id @default(uuid())
+  kjopId         String
+  kjop           Kjop     @relation(fields: [kjopId], references: [id], onDelete: Cascade)
+  kilde          String
+  poeng          Int
+  satsId         String?
+  sats           Sats?    @relation(fields: [satsId], references: [id], onDelete: SetNull)
+  trumfKronerOre Int?
+
+  @@index([kjopId])
+  @@map("poengtransaksjon")
 }

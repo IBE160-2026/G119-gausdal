@@ -85,3 +85,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-1-satser-og-butikker-som-data.md`
   summary: Ingen `$transaction` rundt de enkeltvise `upsert`-kallene i `seedSatser()`/`seedButikker()` — en feil midtveis i en reseed kunne gi en delvis oppdatert ratetabell uten rollback.
   evidence: Identisk, uendret mønster i `seedKort()` fra før denne historien — ikke noe nytt innført her. Funnet av blind-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-4-registrere-kjop-med-skjema-og-se-poengfordelingen.md`
+  summary: `lagreKjop()` sjekker `BrukerKort`-medlemskap for valgt kort FØR `db.$transaction`, ikke på nytt inni selve transaksjonen — et kappløp mot en samtidig `/oppsett`-lagring (som erstatter `BrukerKort` helt) kunne i prinsippet la et kjøp lagres med et kort brukeren akkurat fjernet.
+  evidence: Samme lav-sannsynlighet-vurdering som identiske, allerede utsatte funn for `oppsett-form.tsx` (Story 1.4) og `SaldoForm` (Story 1.7): én bruker, ingen samtidighetslåsing krevd av noe AD/AC. Funnet av edge-case-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-4-registrere-kjop-med-skjema-og-se-poengfordelingen.md`
+  summary: `lagreKjop()`s `input.trippelTrumf` er ikke eksplisitt koertet til `Boolean` før bruk — en forfalsket, ikke-boolsk verdi fra et direkte (ikke-UI) kall ville gi en Prisma-feil fanget inn i den generiske "Noe gikk feil"-meldingen i stedet for en feltspesifikk feil.
+  evidence: Matcher et allerede eksisterende, codebase-bredt mønster — ingen annen Server Action (f.eks. `oppsett/mal/handlinger.ts`s `harCompanionTicket`/`harFlyPremium`) koerter sine boolske input-felt til `Boolean` heller. Funnet av edge-case-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-4-registrere-kjop-med-skjema-og-se-poengfordelingen.md`
+  summary: `src/app/registrer-kjop/page.tsx`s `Promise.all` (henting av `BrukerKort`/`Butikk`) og `(app)/page.tsx`s nye `poengtransaksjon.aggregate`-kall har ingen egen try/catch — en forbigående databasefeil ville vise en ustylet Next.js-feilside i stedet for en gradvis degradert side.
+  evidence: Identisk, uendret mønster som `(app)/page.tsx`s eksisterende `Promise.all` siden Story 1.6 (allerede funnet og utsatt i tidligere historiers review-runder denne sesjonen). Funnet av edge-case-hunter.

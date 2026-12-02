@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { krevSesjon } from '../krev-sesjon';
 import { db } from '../db';
 import { formaterTall } from '../norsk-format';
@@ -21,9 +22,18 @@ export default async function HjemSide() {
   const sesjon = await krevSesjon();
   const brukerId = sesjon.user.id;
 
-  const [brukerProfil, brukerKort] = await Promise.all([
+  const [brukerProfil, brukerKort, kortpoengSum] = await Promise.all([
     db.brukerProfil.findUnique({ where: { brukerId } }),
     db.brukerKort.findMany({ where: { brukerId }, include: { kort: true } }),
+    // Story 2.4 (AR-6): «poeng nå» = startverdi + SUM(brukerens KORT-
+    // Poengtransaksjon.poeng). Trumf-poeng telles IKKE inn her ennå (bare
+    // OVERFØRTE Trumf-poeng skal telle — det skillet bygges i Epic 3), de
+    // vises bare i Poengfordelingen rett etter lagring (spec-2-4
+    // Boundaries).
+    db.poengtransaksjon.aggregate({
+      where: { kilde: 'KORT', kjop: { brukerId } },
+      _sum: { poeng: true },
+    }),
   ]);
 
   // Skal ikke skje (layout.tsx redirecter ellers) — defensivt fallback i
@@ -34,7 +44,7 @@ export default async function HjemSide() {
   }
 
   const poengmal = brukerProfil.poengmal;
-  const poengNa = brukerProfil.bonuspoengIDag ?? 0;
+  const poengNa = (brukerProfil.bonuspoengIDag ?? 0) + (kortpoengSum._sum.poeng ?? 0);
 
   // Boundaries: Companion Ticket/Fly Premium-kortene re-sjekkes mot de
   // faktiske BrukerKort-radene her, ikke bare det lagrede flagget — kortet
@@ -66,6 +76,10 @@ export default async function HjemSide() {
       <Hovedtallkort poengNa={poengNa} poengmal={poengmal} />
 
       <p className="tempolinje">{TEMPOLINJE_TEKST}</p>
+
+      <Link href="/registrer-kjop" className="knapp-sekundaer">
+        Registrer kjøp
+      </Link>
 
       <div className="malkort-liste">
         <Malkort

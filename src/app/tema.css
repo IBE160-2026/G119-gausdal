@@ -207,6 +207,29 @@ h1 {
   color: var(--farge-on-accent);
 }
 
+/* Story 2.4: sekundærknapp (DESIGN.mds "button-secondary" — hvit med
+   kant, rounded/md, tap-min høyde), brukt for "Registrer kjøp" på Hjem og
+   Kjøp (se src/app/(app)/page.tsx, src/app/(app)/kjop/page.tsx). I
+   motsetning til .knapp-fast er denne IKKE fast posisjonert — begge sidene
+   har allerede fanelinjen fast nederst. */
+.knapp-sekundaer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--spacing-4);
+  min-height: var(--spacing-tap-min);
+  padding: var(--spacing-1) var(--spacing-4);
+  background-color: var(--farge-surface-raised);
+  color: var(--farge-ink-primary);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-body);
+  text-decoration: none;
+  border: 1px solid var(--farge-border-hairline);
+  border-radius: var(--rounded-md);
+}
+
 /* Story 1.6: Hjems hovedtall-kort, se
    src/app/components/hovedtallkort.tsx. Samme kort-oppskrift som
    DESIGN.mds components.card (surface-raised, rounded/md, spacing/4). */
@@ -317,5 +340,49 @@ h1 {
   font-weight: var(--font-weight-body);
   line-height: var(--line-height-body);
   color: var(--farge-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Story 2.4: Poengfordelingen, se src/app/components/poengfordeling.tsx.
+   DESIGN.mds "Stablingsrad" — kort-oppskrift (surface-raised, rounded/md,
+   spacing/4) med en rad per kilde og summen nederst i title-vekt. */
+.poengfordeling {
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-4);
+  background-color: var(--farge-surface-raised);
+  border-radius: var(--rounded-md);
+}
+
+.poengfordeling h2 {
+  margin: 0 0 var(--spacing-3);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
+}
+
+.poengfordeling__rad {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-1) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.poengfordeling__forklaring {
+  margin: var(--spacing-1) 0 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-meta);
+  line-height: var(--line-height-meta);
+  color: var(--farge-ink-secondary);
+}
+
+.poengfordeling__sum {
+  margin: var(--spacing-3) 0 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
   font-variant-numeric: tabular-nums;
 }

@@ -78,3 +78,78 @@ Trumf-til-EuroBonus) og de ni Trumf-butikkene i databasen som data, ikke hardkod
   `verifisertDato: null` for alle fem.
 - Ingen egen flerreviewer-kodegjennomgang kjørt i denne økten (bare direkte
   implementering + egen verifisering av lint/tsc/test/Docker).
+
+## 2026-12-02 kl. 21:27 — Anneli Gausdal
+
+### Oppgave
+Fortsette bmad-build-sekvensen inn i Epic 2 (brukerens "la slett konto vente, gå videre
+til Epic 2"). Fullføre resten av prosessen for Story 2.1: egen uavhengig verifisering,
+3-lags kodegjennomgang, triage, patching, landing.
+
+### Plan
+- Kompilerte `epic-2-context.md` (ny, via egen agent) siden ingen fantes for Epic 2.
+- Skrev og godkjente spec-en for Story 2.1 selv (dispatch-rute, siden en databasemigrering
+  regnes som irreversibel per bmad-build-reglene).
+- Egen uavhengig verifisering (lint/tsc/test uten database/Docker) av implementeringen
+  FØR review.
+- Kjørte 3 parallelle gjennomganger mot diffen — 5 lanseringsforsøk feilet pga.
+  infrastrukturfeil (agent-stalling), lykkes på 6. forsøk etter å ha spurt brukeren om å
+  prøve igjen.
+- Triagerte alle 11 unike funn selv, med egen verifisering av hver påstand.
+
+### Resultat
+**Triage (11 funn):** 6 rettet i kode (`patch`), 4 utsatt til `deferred-work.md`
+(pre-eksisterende mønstre eller fremtidige designspørsmål for 2.2/2.3), 1 avvist (`false`
+— eksplisitt, allerede godkjent omfangsavgrensning).
+
+**Viktigst — fant jeg en reell feil i min EGEN spec-tekst**, ikke en kodefeil: AC-en sa
+"ingen av de fem satsene er bekreftet", men `docs/verifiseringsliste.md`s Status-seksjon
+merker nøyaktig én av dem (Trumf→EuroBonus, 13,5 poeng/krone, "Punkt 4") som ubetinget
+"bekreftet" — ikke "delvis" som de fire andre. Rettet spec-ens AC-tekst selv (Spec Change
+Log), og sendte den tilhørende kodefiksen (sette `verifisertDato` på nøyaktig denne ene
+raden) som en liten, kontrollert patch i stedet for en full spec-re-derivering, siden
+resten av koden allerede var riktig.
+
+**Rettet (sendt til implementeringsagenten, bekreftet av meg etterpå):**
+- Den nye "kjør bare som skript"-vakten (`erHovedmodul`) i `prisma/seed.ts` hadde INGEN
+  test — verification-gap-reviewer beviste konkret at å bryte den gir stille svikt (seed
+  kjører aldri, `npx prisma db seed` exit 0 uten feil, 58/58 tester fortsatt grønt). Lagt
+  til en ny subprocess-basert regresjonstest (`tests/prisma-seed-main.test.ts`, spawner
+  `tsx prisma/seed.ts` med ugyldig `DATABASE_URL`, bekrefter at prosessen faktisk prøver
+  en databasetilkobling) + en `console.warn` i en ny `else`-grein for synlighet.
+- `.finally()` kalte `hentDb()` på nytt uavhengig av `main()`s eget kall — risiko for en
+  ufanget "unhandled rejection" hvis det første kallet feilet. Rettet til å hente `db` én
+  gang og gjenbruke referansen.
+- Trumf-til-EuroBonus-raden fikk `verifisertDato` satt (se over).
+- Testene manglet assertions for `kildeUrl`/`gyldigFra` på alle rader — lagt til.
+- Amex Elite fikk en reell `kildeUrl` (`docs/verifiseringsliste.md` punkt 2 navngir en).
+- `Sats.verdi` fikk eksplisitt `@db.Decimal(10, 4)` (var Prisma-standard `(65,30)`) —
+  migreringen (ikke committet ennå) ble regenerert rent i stedet for en ny migrering.
+
+**Verifisert av meg etter patching:** `npm run lint`/`tsc --noEmit` 0 feil, `npm test`
+(uten database/nøkler) 59/59 grønt (opp fra 58). Fersk `docker compose up --build`:
+`\d sats` viser `numeric(10,4)`, nøyaktig én rad har `verifisertDato` satt, Amex Elite har
+`kildeUrl`.
+
+**Utsatt til `deferred-work.md` (4 funn):** satsendringer overskriver i stedet for å
+versjoneres (spenning mot `gyldigFra`/`gyldigTil` — et spørsmål for 2.2/2.3, ikke denne
+historien), `Butikk` har ingen verifiseringsfelt (matcher AR-4s eksplisitte
+Sats-only-avgrensning), `poengtype` har ingen database-enum/CHECK (ingen kode leser det
+ennå), ingen `$transaction` rundt seed-upsertene (identisk, pre-eksisterende mønster fra
+`seedKort`).
+
+**Landet i 2 commits** på `claude/eager-carson-eldvjj`: 4935aed (skjema, migrering, seed,
+tester), ddf3196 (spec til `done`, triage-logg, epic-2-kontekst, deferred-work,
+sprint-status).
+
+Spec-filens `status: 'done'`. `sprint-status.yaml` har `2-1-satser-og-butikker-som-data`
+satt rett til `done` (ikke `review`) — historien har ingen brukervendt side å bekrefte i
+nettleser, bare databaselag som 2.2/2.3 bygger videre på.
+
+### Åpne punkter
+- `Butikk.amexGodtas: true` på alle ni butikker er fortsatt uverifisert
+  (`docs/verifiseringsliste.md` punkt 6) — bør kontrolleres av Anneli før regelmotoren
+  (2.2/2.3) viser dette til bruker. (Uendret fra forrige seksjon.)
+- Ikke pushet til GitHub ennå (venter på eksplisitt forespørsel, som alltid).
+
+Speiles i `issues.md`.

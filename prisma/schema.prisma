@@ -140,3 +140,43 @@ model BrukerProfil {
 
   @@map("bruker_profil")
 }
+
+// Story 2.1 (AR-3, AR-4, FR-15): satser som data, ikke hardkodet i
+// `domain/` — en satsendring krever bare en ny/oppdatert rad (SK-5), ikke
+// kodeendring. `verdi` er Decimal (ikke Float) siden satser som 1 % eller
+// 13,5 ikke skal få flyttallsavrundingsfeil. `poengtype` er en
+// diskriminator (ingen database-enum her, se spec-2-1 Code Map) som styrer
+// tolkningen av `verdi`:
+// - "KORTPOENG": poeng per 100 kr.
+// - "TRUMF_BONUS": Trumf-kroner per 100 kr (grunnbonus 1 %).
+// - "TRUMF_BONUS_TRIPPEL": Trumf-kroner per 100 kr (Trippel-Trumf, 3 %).
+// - "TRUMF_TIL_EUROBONUS": EuroBonus-poeng per Trumf-krone.
+// `verifisertDato: null` ER `[VERIFISER]`-markeringen (se
+// docs/verifiseringsliste.md) — ingen egen boolsk/tekstkolonne.
+model Sats {
+  id             String    @id @default(uuid())
+  kilde          String
+  poengtype      String
+  verdi          Decimal   @db.Decimal(10, 4)
+  gyldigFra      DateTime
+  gyldigTil      DateTime?
+  kildeUrl       String?
+  verifisertDato DateTime?
+
+  // Story 2.1: ingen enkelt felt er unikt (to kort kan begge ha
+  // poengtype "KORTPOENG" med forskjellig kilde) — (kilde, poengtype) er
+  // den naturlige nøkkelen seeden upserter på (samme idempotente mønster
+  // som KORT_SEED sin `kode`).
+  @@unique([kilde, poengtype])
+  @@map("sats")
+}
+
+// Story 2.1 (AR-3, AR-4, FR-23): Trumf-butikkene v1 er avgrenset til (se
+// docs/vedlegg-satser.md), og om American Express godtas der.
+model Butikk {
+  id         String  @id @default(uuid())
+  navn       String  @unique
+  amexGodtas Boolean
+
+  @@map("butikk")
+}

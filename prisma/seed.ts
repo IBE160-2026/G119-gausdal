@@ -13,15 +13,31 @@
  * behandler den som «finnes allerede» i stedet for å sjekke først.
  */
 import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { hashPassword } from 'better-auth/crypto';
 import { Prisma } from '@prisma/client';
-import { db } from '../src/app/db';
 
 export const TEST_EPOST = 'petter@eksempel.test';
 export const TEST_PASSORD = 'kiwi-trumf-1808';
 const TEST_NAVN = 'Petter Testbruker';
 
+// Story 2.1: `db` (src/app/db) importerer src/app/config, som kaster hvis
+// DATABASE_URL/BETTER_AUTH_SECRET ikke er satt — det er fint når skriptet
+// faktisk kjøres (docker compose / `prisma migrate dev`), men
+// tests/prisma-seed-data.test.ts importerer SATS_SEED/BUTIKK_SEED fra
+// denne filen UTEN database (AD-11: `npm test` kjører uten nøkler/nettverk).
+// Et statisk `import { db } from '../src/app/db'` i toppen av filen ville
+// kjørt config-valideringen bare av å importere konstantene. Lazy/dynamisk
+// import her gjør at `db` først lastes når en av seed-funksjonene faktisk
+// kalles (altså aldri fra testen).
+async function hentDb() {
+  const { db } = await import('../src/app/db');
+  return db;
+}
+
 async function main() {
+  const db = await hentDb();
   const brukerId = randomUUID();
   const hashetPassord = await hashPassword(TEST_PASSORD);
   const nå = new Date();
@@ -71,6 +87,7 @@ const KORT_SEED = [
 ] as const;
 
 async function seedKort() {
+  const db = await hentDb();
   for (const kort of KORT_SEED) {
     await db.kort.upsert({
       where: { kode: kort.kode },
@@ -82,12 +99,161 @@ async function seedKort() {
   console.log('Seed: kortkatalogen (Amex Elite, Mastercard Premium) er oppdatert.');
 }
 
-main()
-  .then(seedKort)
-  .catch((error) => {
-    console.error('Seed feilet:', error);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await db.$disconnect();
-  });
+// Story 2.1 (AR-3, AR-4, FR-15, SK-5): satser som data, ikke hardkodet i
+// `domain/` — denne konstanten er kilden til sannhet. En satsendring (f.eks.
+// Mastercard Premium fra 15 til 16) endres HER, ikke i kode, og neste
+// `docker compose up` (altså neste `seedSatser()`-kjøring) skriver den nye
+// verdien til den eksisterende raden via `upsert` — samme
+// "re-asserteres ved hver oppstart"-mønster som KORT_SEED sin `navn`.
+//
+// Verdiene er hentet fra docs/vedlegg-satser.md («Satser fra product
+// brief» og «Trumf»). Fire av de fem er ikke "bekreftet" mot offisiell
+// kilde (se docs/verifiseringsliste.md, punkt 1-5 — disse er bare
+// "delvis") — `verifisertDato` er derfor `null` på disse fire; det ER
+// `[VERIFISER]`-markeringen. Trumf → EuroBonus (punkt 4) ER derimot
+// unikt bekreftet ("Status 2026-11-17" i samme dokument), så den har en
+// faktisk `verifisertDato`.
+//
+// `gyldigFra` er satt til 2026-11-17, datoen skjermbildene/kontrollene i
+// docs/vedlegg-satser.md er fra for alle fem satsene.
+const SATS_GYLDIG_FRA = new Date('2026-11-17T00:00:00.000Z');
+
+export const SATS_SEED = [
+  {
+    kilde: 'SAS Amex Elite',
+    poengtype: 'KORTPOENG',
+    verdi: new Prisma.Decimal('20'),
+    gyldigFra: SATS_GYLDIG_FRA,
+    gyldigTil: null,
+    kildeUrl: 'https://www.americanexpress.com/no',
+    verifisertDato: null,
+  },
+  {
+    kilde: 'SAS Mastercard Premium',
+    poengtype: 'KORTPOENG',
+    verdi: new Prisma.Decimal('15'),
+    gyldigFra: SATS_GYLDIG_FRA,
+    gyldigTil: null,
+    kildeUrl: 'https://www.saseurobonusmastercard.no',
+    verifisertDato: null,
+  },
+  {
+    kilde: 'Trumf',
+    poengtype: 'TRUMF_BONUS',
+    verdi: new Prisma.Decimal('1'),
+    gyldigFra: SATS_GYLDIG_FRA,
+    gyldigTil: null,
+    kildeUrl: 'https://www.trumf.no',
+    verifisertDato: null,
+  },
+  {
+    kilde: 'Trumf',
+    poengtype: 'TRUMF_BONUS_TRIPPEL',
+    verdi: new Prisma.Decimal('3'),
+    gyldigFra: SATS_GYLDIG_FRA,
+    gyldigTil: null,
+    kildeUrl: 'https://www.trumf.no',
+    verifisertDato: null,
+  },
+  {
+    kilde: 'Trumf',
+    poengtype: 'TRUMF_TIL_EUROBONUS',
+    verdi: new Prisma.Decimal('13.5'),
+    gyldigFra: SATS_GYLDIG_FRA,
+    gyldigTil: null,
+    kildeUrl: 'https://www.trumf.no',
+    // docs/verifiseringsliste.md, "Status 2026-11-17", punkt 4: denne satsen
+    // er unikt bekreftet ("Trumf-appen viser at 200,00 Trumf-kroner ga 2 700
+    // EuroBonus-poeng") — i motsetning til de fire andre, som fortsatt er
+    // bare "delvis"/uverifiserte (verifisertDato: null).
+    verifisertDato: new Date('2026-11-17T00:00:00.000Z'),
+  },
+] as const;
+
+async function seedSatser() {
+  const db = await hentDb();
+  for (const sats of SATS_SEED) {
+    await db.sats.upsert({
+      where: { kilde_poengtype: { kilde: sats.kilde, poengtype: sats.poengtype } },
+      update: {
+        verdi: sats.verdi,
+        gyldigFra: sats.gyldigFra,
+        gyldigTil: sats.gyldigTil,
+        kildeUrl: sats.kildeUrl,
+        verifisertDato: sats.verifisertDato,
+      },
+      create: { ...sats },
+    });
+  }
+
+  console.log('Seed: satskatalogen (Amex Elite, Mastercard Premium, Trumf) er oppdatert.');
+}
+
+// Story 2.1 (AR-3, AR-4, FR-23): de ni Trumf-butikkene v1 er avgrenset til
+// (docs/vedlegg-satser.md, «Oppdatering 2026-11-17» og
+// docs/verifiseringsliste.md punkt 6) — Mester Grønn, Norli og Esso er
+// bevisst utelatt (nettbutikk-unntak / bare fysisk Trumf-kort, se
+// vedlegget). `amexGodtas: true` på alle ni følger den generelle regelen i
+// vedlegget («American Express godtas i alle NorgesGruppen- og
+// Coop-butikker») siden alle ni er NorgesGruppen-kjeder — selve punktet er
+// likevel uverifisert (verifiseringsliste punkt 6, "gjenstår").
+export const BUTIKK_SEED = [
+  { navn: 'MENY', amexGodtas: true },
+  { navn: 'KIWI', amexGodtas: true },
+  { navn: 'SPAR', amexGodtas: true },
+  { navn: 'Joker', amexGodtas: true },
+  { navn: 'CC Mat', amexGodtas: true },
+  { navn: "Jacob's", amexGodtas: true },
+  { navn: 'Lerøy Mat', amexGodtas: true },
+  { navn: 'Nærbutikken', amexGodtas: true },
+  { navn: 'Gigaboks', amexGodtas: true },
+] as const;
+
+async function seedButikker() {
+  const db = await hentDb();
+  for (const butikk of BUTIKK_SEED) {
+    await db.butikk.upsert({
+      where: { navn: butikk.navn },
+      update: { amexGodtas: butikk.amexGodtas },
+      create: { navn: butikk.navn, amexGodtas: butikk.amexGodtas },
+    });
+  }
+
+  console.log('Seed: butikkatalogen (de ni Trumf-butikkene) er oppdatert.');
+}
+
+// Story 2.1: kjør seed-kjeden bare når filen kjøres direkte som skript
+// (`tsx prisma/seed.ts`, enten manuelt eller via prisma.config.ts' `seed`-
+// kommando) — ikke bare av å importeres (tests/prisma-seed-data.test.ts
+// importerer SATS_SEED/BUTIKK_SEED uten database, se `hentDb()` over).
+const erHovedmodul =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (erHovedmodul) {
+  // Løser `db` én gang her og gjenbruker samme referanse i `finally` under —
+  // et eget `hentDb()`-kall i `finally` ville feilet uavhengig av (og
+  // overskygget) en feil fra selve seed-kjeden, f.eks. hvis DATABASE_URL
+  // mangler/er uriktig (se config.ts).
+  void (async () => {
+    let db: Awaited<ReturnType<typeof hentDb>> | undefined;
+
+    try {
+      db = await hentDb();
+      await main();
+      await seedKort();
+      await seedSatser();
+      await seedButikker();
+    } catch (error) {
+      console.error('Seed feilet:', error);
+      process.exitCode = 1;
+    } finally {
+      await db?.$disconnect();
+    }
+  })();
+} else {
+  // Story 2.1-review: synlighet hvis vakten over noen gang slår feil ut i
+  // produksjon (f.eks. en endring i hvordan skriptet startes) — da hoppes
+  // hele seed-kjeden stille over uten dette varselet.
+  console.warn('Seed: hovedkjeden ble hoppet over (filen ble importert, ikke kjørt som skript).');
+}

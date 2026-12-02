@@ -118,3 +118,20 @@ Uendret fra forrige seksjon — manuell nettleser-bekreftelse og `sprint-status.
 gjenstår fortsatt for hele Story 1.5.
 
 Speiles i `issues.md`.
+
+## 2026-12-02 kl. 14:44 — Anneli Gausdal
+
+### Oppgave
+Manuell nettleser-bekreftelse av Story 1.5, gjort i forbindelse med en større
+testrunde av hele Epic 1 (Hjem, Meg, oppsett).
+
+### Resultat
+Anneli satte opp poengmål, startverdier (bonuspoeng i dag), Companion Ticket-mål og
+Fly Premium-mål selv i en ekte nettleser via `/oppsett/mal`, og bekreftet at de betingede
+feltene for Fly Premium dukker opp korrekt når den velges ved redigering.
+`1-5-velge-mål-og-legge-inn-startverdier` satt til `done` i `sprint-status.yaml`.
+
+### Åpne punkter
+Ingen nye.
+
+Speiles i `issues.md`.

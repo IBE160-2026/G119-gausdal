@@ -108,3 +108,20 @@ manuelle nettleser-bekreftelse, se forrige seksjons åpne punkter.
   blokkerer Story 1.4.
 
 Speiles i `issues.md`.
+
+## 2026-12-02 kl. 14:44 — Anneli Gausdal
+
+### Oppgave
+Manuell nettleser-bekreftelse av Story 1.4, gjort i forbindelse med en større
+testrunde av hele Epic 1 (Hjem, Meg, oppsett).
+
+### Resultat
+Anneli satte opp kort, Trumf-kobling og SkyTeam-valg selv i en ekte nettleser via
+`/oppsett` og bekreftet at det fungerer. `1-4-velge-kort-trumf-og-type-bonusreiser` satt
+til `done` i `sprint-status.yaml`.
+
+### Åpne punkter
+Ingen nye. Eventuelle gjenstående, lav-prioriterte funn fra tidligere ligger fortsatt i
+`deferred-work.md`.
+
+Speiles i `issues.md`.

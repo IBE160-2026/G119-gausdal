@@ -319,6 +319,25 @@ So that appen holder seg riktig og jeg styrer dataene mine.
 **When** jeg bekrefter i bunnarket
 **Then** kontoen og all min data slettes, og andre brukeres data påvirkes ikke (NFR-9, AR-8)
 
+### Story 1.8: Meg: se e-post og bytte passord
+
+As a bruker,
+I want å se hvilken e-post jeg er logget inn med og kunne bytte passordet mitt,
+So that jeg har oversikt over kontoen min og kan holde den sikker.
+
+**Acceptance Criteria:**
+
+**Given** jeg er på fanen Meg
+**When** jeg ser kontodelen
+**Then** jeg ser e-postadressen jeg er logget inn med (FR-1)
+
+**Given** jeg er på fanen Meg
+**When** jeg oppgir nåværende passord og et nytt, gyldig passord to ganger likt
+**Then** passordet byttes, og jeg forblir innlogget (FR-1)
+
+**Given** jeg oppgir feil nåværende passord, eller de to nye passordene ikke er like
+**Then** en feltfeil vises og ingenting byttes
+
 ## Epic 2: Registrere kjøp og se poengene
 
 Bruker registrerer et kjøp med skjema og ser nøyaktig hvor mange poeng det ga, fordelt på kort og Trumf. Kjøp kan rettes og slettes. Regelmotoren er testet mot en tabell med forventede poeng.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formaterTall } from '../src/app/norsk-format';
+import { formaterDato, formaterTall } from '../src/app/norsk-format';
 
 // UX-DR14: ren funksjon, ingen database/nettverk — samme mønster som
 // tests/tall.test.ts.
@@ -30,5 +30,17 @@ describe('formaterTall (UX-DR14)', () => {
 
   it('krasjer ikke på negative tall, og formaterer dem likt', () => {
     expect(formaterTall(-1234)).toBe('-1 234');
+  });
+});
+
+// Spec-1-7 / FR-4: formaterDato brukes for Megs "sist oppdatert
+// [dato]"-tekst.
+describe('formaterDato (spec-1-7)', () => {
+  it('formaterer en dato som lang norsk dato', () => {
+    expect(formaterDato(new Date('2026-11-28T12:00:00Z'))).toBe('28. november 2026');
+  });
+
+  it('formaterer en annen måned/dag riktig', () => {
+    expect(formaterDato(new Date('2026-01-03T12:00:00Z'))).toBe('3. januar 2026');
   });
 });

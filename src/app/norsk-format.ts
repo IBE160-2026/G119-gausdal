@@ -15,3 +15,15 @@ export function formaterTall(n: number): string {
 
   return negativ ? `-${gruppert}` : gruppert;
 }
+
+// Spec-1-7 / FR-4: norsk langformat dato for Megs "sist oppdatert
+// [dato]"-tekst (f.eks. "28. november 2026"). Ren funksjon (ingen
+// database/nettverk), samme mønster som formaterTall over.
+export function formaterDato(d: Date): string {
+  return new Intl.DateTimeFormat('nb-NO', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Europe/Oslo',
+  }).format(d);
+}

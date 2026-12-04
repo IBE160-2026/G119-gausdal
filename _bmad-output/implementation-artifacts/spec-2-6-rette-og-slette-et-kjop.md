@@ -2,7 +2,7 @@
 title: 'Rette og slette et kjøp'
 type: 'feature'
 created: '2026-12-04'
-status: 'draft'
+status: 'done'
 route: ''
 review_loop_iteration: 0
 context: []
@@ -100,13 +100,13 @@ poeng-sum-hjelper).
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/app/registrer-kjop/sats.ts` (ny) -- trekk ut delt sats-oppslag -- AR-6.
-- [ ] `src/app/registrer-kjop/handlinger.ts` -- bruk den delte filen (refaktorering).
-- [ ] `src/app/(app)/kjop/[id]/{page,rediger-kjop-form,handlinger}.tsx/.ts` (nye) --
+- [x] `src/app/registrer-kjop/sats.ts` (ny) -- trekk ut delt sats-oppslag -- AR-6.
+- [x] `src/app/registrer-kjop/handlinger.ts` -- bruk den delte filen (refaktorering).
+- [x] `src/app/(app)/kjop/[id]/{page,rediger-kjop-form,handlinger}.tsx/.ts` (nye) --
   FR-10, AR-6, NFR-9/AR-8.
-- [ ] `src/app/components/bekreftelsesark.tsx` (ny) -- UX-DR10.
-- [ ] `src/app/components/kjopsrad.tsx` -- gjør raden til en lenke.
-- [ ] `src/app/tema.css` -- `.knapp-fare` + `.bekreftelsesark*`.
+- [x] `src/app/components/bekreftelsesark.tsx` (ny) -- UX-DR10.
+- [x] `src/app/components/kjopsrad.tsx` -- gjør raden til en lenke.
+- [x] `src/app/tema.css` -- `.knapp-fare` + `.bekreftelsesark*`.
 
 **Acceptance Criteria:**
 - Given jeg åpner et kjøp fra listen, when jeg endrer felt og lagrer, then
@@ -121,9 +121,81 @@ poeng-sum-hjelper).
 
 ## Implementation Notes
 
+- Validering + poengberegning (butikk-/kort-/sats-oppslag,
+  `beregnKortpoeng`/`beregnTrumfBonusOre`/`beregnTrumfPoeng`) ble trukket ut til en
+  NY delt fil `src/app/registrer-kjop/kjop-validering.ts` (`validerOgBeregnKjop`),
+  utover det opprinnelige Code Map-forslaget om bare å dele `sats.ts` -- vurdert og
+  akseptert: denne logikken MÅTTE forbli identisk mellom lagring og redigering (se
+  Intent), så deling var tryggere enn duplisering.
+- `validerOgBeregnKjop` fikk en tredje, valgfri parameter `ekstraTillattKortId` (kun
+  brukt av `redigerKjop`, aldri av `lagreKjop`) -- se Review Triage Log #1. Uten
+  denne ville et kjøp blitt en permanent blindgate å redigere hvis brukeren hadde
+  byttet bort fra kortet som opprinnelig ble brukt.
+- `(app)/kjop/[id]/page.tsx` bygger kort-lista til skjemaet som brukerens nåværende
+  `BrukerKort` PLUSS kjøpets eget, lagrede kort hvis det ikke lenger er blant dem --
+  slik vises og forhåndsvelges alltid riktig kort, selv om brukeren ikke "har" det
+  lenger i oppsettet.
+- `tx.kjop.update`/`db.kjop.delete` filtrerer nå på `{ id, brukerId }` i selve
+  `where`-objektet (ikke bare den tidligere separate eierskaps-sjekken) -- ekstra
+  forsvar-i-dybden (NFR-9/AR-8).
+- Samme feiltekst (`IKKE_FUNNET_FEIL`) uansett om et kjøp ikke finnes ELLER tilhører
+  en annen bruker -- unngår å lekke at en id faktisk eksisterer. Samme feil brukes nå
+  også når Prisma kaster P2025 ("record not found") midt i en redigering/sletting
+  (TOCTOU: kjøpet slettet fra en annen fane i mellomtiden).
+- `Bekreftelsesark` fikk `'use client'` + minimal fokushåndtering (fokus inn ved
+  åpning via `tabIndex={-1}` på rota, fokus tilbake til "Slett kjøp"-knappen ved
+  Avbryt) -- fortsatt IKKE en fokus-felle/ekte bunnark-overlegg (Boundaries uendret).
+- Redigerings-suksess navigerer nå direkte til `/kjop` (samme mønster som sletting),
+  ikke en egen bekreftelsesskjerm på siden -- retter opp et avvik fra Boundaries som
+  ble funnet i reviewen (se under).
+
 ## Spec Change Log
 
+Ingen endringer i selve spec-teksten denne runden -- alle funn var implementasjonsgap,
+ikke feil i spec-ens Intent/Boundaries/AC.
+
 ## Review Triage Log
+
+3 parallelle gjennomganger (blind-hunter, edge-case-hunter, verification-gap) mot hele
+diffen, 16 unike funn. Alle verifisert av orkestratoren mot koden før triage.
+
+**Patchet (10):**
+1. [Høy] Redigering av ethvert felt ble en permanent blindgate hvis brukeren hadde
+   byttet kortoppsett siden kjøpet -- fikset med `ekstraTillattKortId` (se
+   Implementation Notes) + ny test.
+2. [Høy] Vellykket redigering navigerte ikke automatisk til `/kjop`, i strid med
+   Boundaries' eksplisitte "Always" -- fikset.
+3. [Medium] Lagre og Slett var ikke gjensidig utelukkende (racefare) -- delt
+   `noenAksjonVenter`-tilstand deaktiverer nå begge sett med knapper samtidig.
+4. [Medium] TOCTOU (kjøpet slettet fra en annen fane midt i redigering) ga en
+   misvisende generisk feilmelding -- Prismas P2025 fanges nå spesifikt.
+5. [Medium] `Bekreftelsesark`s `role="alertdialog"` hadde ingen fokushåndtering --
+   minimal fokus inn/ut lagt til (se Implementation Notes).
+6. [Lav-medium] Case-sensitiv butikk-match ved forhåndsutfylling kunne feilaktig vise
+   "Annen butikk" for et av de ni faste navnene -- nå case-insensitiv, kanonisk streng
+   brukt.
+7. [Lav] Ubrukt `poengtransaksjoner: true`-include i `(app)/kjop/[id]/page.tsx`
+   fjernet.
+8. [Lav, forsvar-i-dybden] `brukerId` lagt inn i selve skrivekallenes `where`, ikke
+   bare den separate eierskaps-sjekken.
+9. [Test] Ny assertion som faktisk beviser `deleteMany` kjører FØR `createMany` i
+   redigeringens transaksjon (ikke bare at begge ble kalt).
+10. [Test] Ny test for "sats endret siden lagring" som dekker TRUMF-siden (forrige
+    test dekket bare KORTPOENG).
+
+**Utsatt til `deferred-work.md` (2, kodebase-brede, ikke en regresjon fra denne
+historien):**
+- Mangel på feil-logging (`console.error`) i catch-blokker -- pre-eksisterende mønster
+  i hele kodebasen siden `lagreKjop` (Story 2.4), ikke noe denne historien innførte.
+- Ingen DOM-interaksjonstest-infrastruktur (`@testing-library/*`/jsdom) -- bekreftet at
+  HELE prosjektet mangler dette i dag, ikke noe som skal løses i én historie. Manuell
+  nettleser-verifisering (se Verification) er fallbacken for klikk-/navigasjonslogikk.
+
+**Avvist (2):**
+- "Dobbel-innsending av samme knapp kun klientside-beskyttet" -- bekreftet identisk
+  med eksisterende `RegistrerKjopForm`-mønster, ingen ny regresjon.
+- "Ubrukt `kort: true`-include" -- ble faktisk brukt etter Patch 1 (historisk-kort-
+  fiksen), så feil premiss etter patching.
 
 ## Verification
 

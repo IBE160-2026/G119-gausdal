@@ -97,3 +97,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-4-registrere-kjop-med-skjema-og-se-poengfordelingen.md`
   summary: `src/app/registrer-kjop/page.tsx`s `Promise.all` (henting av `BrukerKort`/`Butikk`) og `(app)/page.tsx`s nye `poengtransaksjon.aggregate`-kall har ingen egen try/catch — en forbigående databasefeil ville vise en ustylet Next.js-feilside i stedet for en gradvis degradert side.
   evidence: Identisk, uendret mønster som `(app)/page.tsx`s eksisterende `Promise.all` siden Story 1.6 (allerede funnet og utsatt i tidligere historiers review-runder denne sesjonen). Funnet av edge-case-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-6-rette-og-slette-et-kjop.md`
+  summary: Alle catch-blokker i `registrer-kjop/kjop-validering.ts` og `(app)/kjop/[id]/handlinger.ts` (samt den allerede eksisterende `lagreKjop`) returnerer `{ ok: false }` uten å logge selve feilen (`console.error`) — en reell DB-feil/deadlock under lagring, redigering eller sletting blir usynlig i produksjon.
+  evidence: Pre-eksisterende mønster i hele kodebasen siden `lagreKjop` (Story 2.4), ikke innført av Story 2.6 — denne historien dobler det inn i to nye handlinger uten å adressere mangelen. Funnet av blind-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-6-rette-og-slette-et-kjop.md`
+  summary: Ingen automatisert test dekker `rediger-kjop-form.tsx`s faktiske klikk-/navigasjonsoppførsel (f.eks. at `router.push('/kjop')` + `router.refresh()` faktisk kalles ved vellykket lagring/sletting) eller `Bekreftelsesark`s faktiske Avbryt/Slett-klikk — bare serverhandlingene og statisk markup er testet.
+  evidence: Bekreftet at hele prosjektet mangler `@testing-library/react`/jsdom (samme grense som Story 1.2/1.7/1.8s allerede utsatte oppføringer om komponenttest-infrastruktur) — ikke noe som skal løses i én historie. Manuell nettleser-verifisering er fallbacken. Funnet av verification-gap-reviewer.

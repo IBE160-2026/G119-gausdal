@@ -105,6 +105,11 @@ export default function RegistrerKjopForm({ kort, butikker }: RegistrerKjopFormP
       }
 
       setPoengfordeling(resultat.poengfordeling);
+      // Boundaries: "Nylige kjøp" rendres av page.tsx (Server Component) —
+      // uten denne oppdateres den ikke med det nye kjøpet før brukeren
+      // navigerer bort (samme mønster som saldo-form.tsx's router.refresh()
+      // etter lagring, mens brukeren blir på siden).
+      router.refresh();
       setVenter(false);
     } catch {
       setFeil({ generell: 'Noe gikk feil. Prøv igjen.' });

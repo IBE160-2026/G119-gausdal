@@ -386,3 +386,103 @@ h1 {
   line-height: var(--line-height-title);
   font-variant-numeric: tabular-nums;
 }
+
+/* Story 2.5: Kjøpsrad-listen, se src/app/components/kjopsrad.tsx,
+   src/app/(app)/kjop/page.tsx og src/app/registrer-kjop/page.tsx.
+   DESIGN.mds "Kjøpsrad" — ett kort (surface-raised, rounded/md,
+   spacing/4) som rommer alle radene, skilt fra hverandre med en hårfin
+   kant i stedet for egne kort per rad. */
+.kjopsrad-liste {
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-4);
+  background-color: var(--farge-surface-raised);
+  border-radius: var(--rounded-md);
+}
+
+.kjopsrad-liste h2 {
+  margin: 0 0 var(--spacing-3);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
+}
+
+.kjopsrad + .kjopsrad {
+  margin-top: var(--spacing-3);
+  padding-top: var(--spacing-3);
+  border-top: 1px solid var(--farge-border-hairline);
+}
+
+.kjopsrad__hovedlinje {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--spacing-3);
+}
+
+.kjopsrad__butikk {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-body);
+  color: var(--farge-ink-primary);
+}
+
+.kjopsrad__poeng {
+  flex-shrink: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-body);
+  color: var(--farge-ink-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kjopsrad__meta {
+  margin: var(--spacing-1) 0 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-meta);
+  line-height: var(--line-height-meta);
+  color: var(--farge-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Story 2.5: tom tilstands primærknapp («Registrer første kjøp»), se
+   src/app/(app)/kjop/page.tsx. DESIGN.mds "Primærknapp — fylt aksent, full
+   bredde" — samme farger/skrift som .knapp-fast, men UTEN dens faste
+   posisjonering: (app)-rutegruppen har alltid NedreNavigasjon fast nederst
+   (se src/app/components/nedre-navigasjon.tsx), så en fast knapp her ville
+   kollidert med den (samme begrunnelse som .knapp-sekundaer allerede
+   dokumenterer for samme side). Strukturert som .knapp-sekundaer (inline,
+   ikke fast), men med .knapp-fast sine farger i stedet for hvit-med-kant. */
+.knapp-primaer-innlinje {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: var(--spacing-4);
+  min-height: var(--spacing-tap-min);
+  padding: var(--spacing-1) var(--spacing-4);
+  background-color: var(--farge-accent);
+  color: var(--farge-on-accent);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-body);
+  text-decoration: none;
+  border: none;
+  border-radius: var(--rounded-md);
+}
+
+/* Story 2.5: Kjøp-fanens tomme tilstand (UX-DR12), se
+   src/app/(app)/kjop/page.tsx. */
+.kjop-tom-tilstand {
+  margin-top: var(--spacing-4);
+}
+
+.kjop-tom-tilstand p {
+  margin: 0 0 var(--spacing-3);
+  color: var(--farge-ink-secondary);
+}

@@ -96,3 +96,21 @@ var rene databaselag).
 - Ikke pushet til GitHub ennå (venter på eksplisitt forespørsel, som alltid).
 
 Speiles i `issues.md`.
+
+## 2026-12-04 kl. 20:34 — Anneli Gausdal
+
+### Oppgave
+Anneli testet `/registrer-kjop` selv i nettleseren (kort, Trippel-Trumf, poeng på Hjem —
+alt fungerer), og ba i samme slag om å se kjøpshistorikk direkte på samme side hun
+registrerer kjøp, ikke bare på Kjøp-fanen (som Story 2.5 opprinnelig planlegger).
+
+### Resultat
+`2-4-registrere-kjøp-med-skjema-og-se-poengfordelingen` satt til `done` i
+`sprint-status.yaml`. Ønsket om historikk på begge steder tatt med i Story 2.5s
+spec (se egen loggfil for 2.5) — Anneli valgte "begge steder" (Kjøp-fanen OG
+`/registrer-kjop`) da jeg spurte.
+
+### Åpne punkter
+Ingen nye utover det som allerede er dekket av Story 2.5.
+
+Speiles i `issues.md`.

@@ -59,6 +59,7 @@ export default async function KjopSide() {
               return (
                 <Kjopsrad
                   key={rad.id}
+                  id={rad.id}
                   butikk={rad.butikk}
                   dato={rad.kjopsdato}
                   belopOre={rad.belopOre}

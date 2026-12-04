@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { formaterDato, formaterTall } from '../norsk-format';
 
 /**
@@ -12,14 +13,19 @@ import { formaterDato, formaterTall } from '../norsk-format';
  * Poengtransaksjon-rader, AR-6: aldri en ny beregning) og `visCa` før
  * props sendes inn hit.
  *
- * Boundaries (spec-2-5): ingen rad er trykkbar/en lenke — Kjøp-detalj er
- * Story 2.6s ansvar.
+ * Spec-2-6: raden er nå en lenke til `/kjop/{id}` (Kjøp-detalj/redigering)
+ * — Story 2.5s "ingen rad er trykkbar"-begrensning var eksplisitt scoped
+ * til DEN historien ("Kjøp-detalj er Story 2.6s ansvar"). `<li
+ * className="kjopsrad">` er fortsatt roten (CSS-hårfin-kant-mønsteret
+ * `.kjopsrad + .kjopsrad` i tema.css er uendret) — `<Link>` pakker
+ * innholdet inni.
  *
  * Rota er et <li> (ikke <div>) siden komponenten alltid rendres inne i en
  * <ul className="kjopsrad-liste"> hos kallerne — semantisk listemarkup gir
  * skjermlesere antall/posisjon for radene.
  */
 export type KjopsradProps = {
+  id: string;
   butikk: string;
   dato: Date;
   belopOre: number;
@@ -44,18 +50,20 @@ function formaterBelop(belopOre: number): string {
   return oreDel === 0 ? `${kronerStreng} kr` : `${kronerStreng},${String(oreDel).padStart(2, '0')} kr`;
 }
 
-export default function Kjopsrad({ butikk, dato, belopOre, kortNavn, poengSum, visCa }: KjopsradProps) {
+export default function Kjopsrad({ id, butikk, dato, belopOre, kortNavn, poengSum, visCa }: KjopsradProps) {
   return (
     <li className="kjopsrad">
-      <div className="kjopsrad__hovedlinje">
-        <span className="kjopsrad__butikk">{butikk}</span>
-        <span className="kjopsrad__poeng">
-          {visCa ? `ca. ${formaterTall(poengSum)} poeng` : `${formaterTall(poengSum)} poeng`}
-        </span>
-      </div>
-      <p className="kjopsrad__meta">
-        {formaterDato(dato)} · {formaterBelop(belopOre)} · {kortNavn}
-      </p>
+      <Link href={`/kjop/${id}`} className="kjopsrad__lenke">
+        <div className="kjopsrad__hovedlinje">
+          <span className="kjopsrad__butikk">{butikk}</span>
+          <span className="kjopsrad__poeng">
+            {visCa ? `ca. ${formaterTall(poengSum)} poeng` : `${formaterTall(poengSum)} poeng`}
+          </span>
+        </div>
+        <p className="kjopsrad__meta">
+          {formaterDato(dato)} · {formaterBelop(belopOre)} · {kortNavn}
+        </p>
+      </Link>
     </li>
   );
 }

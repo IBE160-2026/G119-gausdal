@@ -413,6 +413,16 @@ h1 {
   border-top: 1px solid var(--farge-border-hairline);
 }
 
+/* Story 2.6: kjøpsraden er nå en lenke til /kjop/{id} (Kjøp-detalj/
+   redigering), se src/app/components/kjopsrad.tsx. Nullstiller lenkens
+   standard blå/understreket utseende slik at raden fortsatt leses som en
+   vanlig listerad, ikke en typisk tekstlenke. */
+.kjopsrad__lenke {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .kjopsrad__hovedlinje {
   display: flex;
   justify-content: space-between;
@@ -485,4 +495,82 @@ h1 {
 .kjop-tom-tilstand p {
   margin: 0 0 var(--spacing-3);
   color: var(--farge-ink-secondary);
+}
+
+/* Story 2.6: fare-knapp (FØRSTE bruk av --farge-danger) — samme struktur
+   som .knapp-primaer-innlinje (fylt, full bredde, rounded/md, tap-min
+   høyde), men med --farge-danger i stedet for --farge-accent. Brukt for
+   Bekreftelsesarkets destruktive bekreft-knapp (f.eks. "Slett" i
+   src/app/components/bekreftelsesark.tsx). Ikke fast posisjonert, samme
+   begrunnelse som .knapp-primaer-innlinje: (app)-rutegruppen har alltid
+   fanelinjen fast nederst. */
+.knapp-fare {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--spacing-tap-min);
+  padding: var(--spacing-1) var(--spacing-4);
+  background-color: var(--farge-danger);
+  color: var(--farge-on-accent);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-body);
+  text-decoration: none;
+  border: none;
+  border-radius: var(--rounded-md);
+}
+
+.knapp-fare:disabled {
+  background-color: var(--farge-ink-disabled);
+  color: var(--farge-on-accent);
+}
+
+/* Story 2.6: Bekreftelsesark, se src/app/components/bekreftelsesark.tsx —
+   DESIGN.mds "bunnark" for sletting, forenklet til en enkel INNEBYGD
+   bekreftelsesblokk (samme kort-oppskrift som .malkort/.poengfordeling:
+   surface-raised, rounded/md, spacing/4), IKKE et ekte bunnark-overlegg
+   (ingen overlay/backdrop/fokus-felle, se spec-2-6 Boundaries). */
+.bekreftelsesark {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-4);
+  background-color: var(--farge-surface-raised);
+  border-radius: var(--rounded-md);
+  border: 1px solid var(--farge-border-hairline);
+}
+
+.bekreftelsesark__tittel {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
+}
+
+.bekreftelsesark__melding {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-body);
+  color: var(--farge-ink-secondary);
+}
+
+.bekreftelsesark__knapper {
+  display: flex;
+  gap: var(--spacing-3);
+}
+
+/* Knappene deler bredden likt i stedet for å stable (.knapp-sekundaer/
+   .knapp-fare sine egne margin-top/width:100% passer for enkeltstående
+   bruk ellers, så de nullstilles her). */
+.bekreftelsesark__knapper .knapp-sekundaer,
+.bekreftelsesark__knapper .knapp-fare {
+  flex: 1;
+  width: auto;
+  margin-top: 0;
 }

@@ -67,6 +67,7 @@ export default async function RegistrerKjopSide() {
               return (
                 <Kjopsrad
                   key={rad.id}
+                  id={rad.id}
                   butikk={rad.butikk}
                   dato={rad.kjopsdato}
                   belopOre={rad.belopOre}

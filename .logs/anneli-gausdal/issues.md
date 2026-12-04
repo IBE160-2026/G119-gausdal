@@ -1,5 +1,8 @@
 # Åpne punkter
 
+- [ ] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — manuell nettleser-verifisering (docker compose + to testbrukere) av Story 2.5 (sortering, "ca."-regel, tom tilstand, 5-nyeste-grense, bruker A/B-filtrering)
+- [ ] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — sette spec-2-5s status til "done" og krysse av tasks/acceptance etter Annelis egen nettleser-bekreftelse
+
 - [x] 2026-11-17 [verktoysjekk-og-python](999-2026-11-17-13-03-22-verktoysjekk-og-python.md) — legg `~/.local/bin` på PATH (`uv python update-shell`) så `python3.14` virker i terminalen (løst 2026-11-17)
 
 - [ ] 2026-11-11 [prd-og-design](999-2026-11-11-14-24-00-prd-og-design.md) — verifisere satser (Trumf, Amex, SAS Mastercard) og avrundingsregel mot offisielle kilder

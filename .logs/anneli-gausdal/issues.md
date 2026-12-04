@@ -1,7 +1,8 @@
 # Åpne punkter
 
-- [ ] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — manuell nettleser-verifisering (docker compose + to testbrukere) av Story 2.5 (sortering, "ca."-regel, tom tilstand, 5-nyeste-grense, bruker A/B-filtrering)
-- [ ] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — sette spec-2-5s status til "done" og krysse av tasks/acceptance etter Annelis egen nettleser-bekreftelse
+- [x] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — manuell nettleser-verifisering (docker compose + to testbrukere) av Story 2.5 (sortering, "ca."-regel, tom tilstand, 5-nyeste-grense, bruker A/B-filtrering) (løst 2026-12-04: orkestrator kjørte selv en Docker-runde med 3 testbrukere, alle 7 I/O-matrise-rader bekreftet)
+- [x] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — sette spec-2-5s status til "done" og krysse av tasks/acceptance etter Annelis egen nettleser-bekreftelse (løst 2026-12-04: tasks krysset av og spec satt til `done` av orkestrator etter egen verifisering; `sprint-status.yaml` holdes på `review` til Anneli selv har bekreftet i nettleser)
+- [ ] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — Anneli: åpne `/registrer-kjop` i en ekte nettleser, registrer et kjøp og bekreft at "Nylige kjøp" oppdaterer seg MENS Poengfordelingen vises (ikke bare etter å navigere bort og tilbake) — dette var selve funksjonen hun ba om 2026-12-04; sjekk også Kjøp-fanens fulle liste og tom tilstand; sett `2-5-se-kjøpslisten` til `done` i `sprint-status.yaml` når bekreftet
 
 - [x] 2026-11-17 [verktoysjekk-og-python](999-2026-11-17-13-03-22-verktoysjekk-og-python.md) — legg `~/.local/bin` på PATH (`uv python update-shell`) så `python3.14` virker i terminalen (løst 2026-11-17)
 

@@ -46,13 +46,16 @@ export default function Fremdriftsbar({ overfort, ventende, mal, ventendeKronerO
   const { prosentOverfort, prosentVentende } = beregnProsenter(overfort, ventende, mal);
 
   // UX-DR13: eksakt skjermleser-ordlyd fra spec-1-6 Boundaries, utvidet med
-  // Trumf-kroner-klausulen (Annelis forslag 2026-12-05) — ny info skal ikke
-  // bare være visuell, skjermleseren skal få den samme opplysningen.
+  // Trumf-kroner-klausulen (Annelis forslag 2026-12-05). Trumf-kroner-tallet
+  // står RETT ETTER poeng-tallet det er regnet fra (ikke som en egen,
+  // etterfølgende setning) — Anneli påpekte 2026-12-05 at en separat
+  // sistnevnt klausul lett kunne misforstås som et TILLEGG til poengene, i
+  // stedet for selve grunnlaget for dem.
   const skjermleserTekst =
     ventende > 0
       ? `${formaterTall(overfort)} av ${formaterTall(mal)} poeng, ${formaterTall(
           ventende,
-        )} venter på overføring (${formaterTrumfKroner(ventendeKronerOre)} Trumf-kroner)`
+        )} poeng (${formaterTrumfKroner(ventendeKronerOre)} Trumf-kroner) venter på overføring`
       : `${formaterTall(overfort)} av ${formaterTall(mal)} poeng`;
 
   return (
@@ -69,13 +72,9 @@ export default function Fremdriftsbar({ overfort, ventende, mal, ventendeKronerO
       </div>
       <p className="fremdriftsbar__forklaring" aria-hidden="true">
         {formaterTall(overfort)} overført
-        {ventende > 0 && ` · ${formaterTall(ventende)} venter`}
+        {ventende > 0 &&
+          ` · ${formaterTall(ventende)} poeng (${formaterTrumfKroner(ventendeKronerOre)} Trumf-kroner) venter`}
       </p>
-      {ventende > 0 && (
-        <p className="fremdriftsbar__trumf-kroner" aria-hidden="true">
-          {formaterTrumfKroner(ventendeKronerOre)} Trumf-kroner venter på overføring
-        </p>
-      )}
     </div>
   );
 }

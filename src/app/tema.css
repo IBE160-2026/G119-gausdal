@@ -311,21 +311,6 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Trumf-kroner-tilleggslinjen (Annelis forslag 2026-12-05) — samme
-   meta-størrelse som .fremdriftsbar__forklaring (ingen mindre font-size-
-   token finnes i DESIGN.md), men tydelig underordnet den via plassering
-   og en svakt redusert opasitet. */
-.fremdriftsbar__trumf-kroner {
-  margin: var(--spacing-1) 0 0;
-  font-family: var(--font-family-base);
-  font-size: var(--font-size-meta);
-  font-weight: var(--font-weight-meta);
-  line-height: var(--line-height-meta);
-  color: var(--farge-ink-secondary);
-  opacity: 0.8;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Story 1.6: Hjems tempolinje (fast tekst, se src/app/(app)/page.tsx). */
 .tempolinje {
   margin: var(--spacing-3) 0 0;
@@ -472,6 +457,18 @@ h1 {
   color: var(--farge-ink-primary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Fordelingslinjen (Annelis forslag 2026-12-05) — kort/Trumf-poeng separat,
+   samme meta-stil som .kjopsrad__meta under. */
+.kjopsrad__fordeling {
+  margin: var(--spacing-1) 0 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-meta);
+  line-height: var(--line-height-meta);
+  color: var(--farge-ink-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .kjopsrad__meta {

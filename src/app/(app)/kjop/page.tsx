@@ -11,13 +11,13 @@ import Kjopsrad from '../../components/kjopsrad';
 // vises uavkortet.
 function beregnKjopsradPoeng(poengtransaksjoner: { kilde: string; poeng: number }[]) {
   // AR-6: alltid nøyaktig én KORT- og én TRUMF-rad per Kjop (se
-  // registrer-kjop/handlinger.ts) — "ca." vises bare når Trumf-delen av
-  // summen faktisk er over 0 (spec-2-5 Boundaries, samme filosofi som
-  // Poengfordeling.tsx's "ca. 0 poeng"-fiks).
+  // registrer-kjop/handlinger.ts). Summen og "ca."-flagget regnes nå inni
+  // Kjopsrad selv (Annelis fordelingslinje-forslag 2026-12-05) — denne
+  // funksjonen gir bare de to rå tallene videre.
   const kortPoeng = poengtransaksjoner.find((rad) => rad.kilde === 'KORT')?.poeng ?? 0;
   const trumfPoeng = poengtransaksjoner.find((rad) => rad.kilde === 'TRUMF')?.poeng ?? 0;
 
-  return { poengSum: kortPoeng + trumfPoeng, visCa: trumfPoeng > 0 };
+  return { kortPoeng, trumfPoeng };
 }
 
 export default async function KjopSide() {
@@ -54,7 +54,7 @@ export default async function KjopSide() {
 
           <ul className="kjopsrad-liste">
             {kjop.map((rad) => {
-              const { poengSum, visCa } = beregnKjopsradPoeng(rad.poengtransaksjoner);
+              const { kortPoeng, trumfPoeng } = beregnKjopsradPoeng(rad.poengtransaksjoner);
 
               return (
                 <Kjopsrad
@@ -64,8 +64,8 @@ export default async function KjopSide() {
                   dato={rad.kjopsdato}
                   belopOre={rad.belopOre}
                   kortNavn={rad.kort.navn}
-                  poengSum={poengSum}
-                  visCa={visCa}
+                  kortPoeng={kortPoeng}
+                  trumfPoeng={trumfPoeng}
                 />
               );
             })}

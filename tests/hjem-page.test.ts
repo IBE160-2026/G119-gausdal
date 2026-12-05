@@ -200,7 +200,7 @@ describe('HjemSide (Story 2.4, AR-6)', () => {
     // ventendeKronerOre=5000 øre -> "50 Trumf-kroner" (Annelis forslag 2026-12-05).
     expect(html).toContain('2 700');
     expect(html).toContain(
-      'aria-label="2 700 av 180 000 poeng, 675 venter på overføring (50 Trumf-kroner)"',
+      'aria-label="2 700 av 180 000 poeng, 675 poeng (50 Trumf-kroner) venter på overføring"',
     );
   });
 

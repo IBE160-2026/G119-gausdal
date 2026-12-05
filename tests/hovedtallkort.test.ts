@@ -15,7 +15,7 @@ describe('Hovedtallkort (Story 3.2, Trumf-kroner-tillegg 2026-12-05)', () => {
     );
 
     expect(html).toContain(
-      'aria-label="2 700 av 180 000 poeng, 675 venter på overføring (50 Trumf-kroner)"',
+      'aria-label="2 700 av 180 000 poeng, 675 poeng (50 Trumf-kroner) venter på overføring"',
     );
   });
 

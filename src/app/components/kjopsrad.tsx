@@ -9,9 +9,11 @@ import { formaterDato, formaterTall } from '../norsk-format';
  * (spec-2-5 Code Map/Intent).
  *
  * Tar ferdig-utregnede props — ingen database-/domain-logikk her. Kallerne
- * (page.tsx-filene) regner `poengSum` (kort+Trumf, fra allerede lagrede
- * Poengtransaksjon-rader, AR-6: aldri en ny beregning) og `visCa` før
- * props sendes inn hit.
+ * (page.tsx-filene) regner `kortPoeng`/`trumfPoeng` (fra allerede lagrede
+ * Poengtransaksjon-rader, AR-6: aldri en ny beregning) før props sendes
+ * inn hit — selve summen og "ca."-flagget regnes HER (uendret AR-6-regel,
+ * bare flyttet fra kallerne til komponenten siden begge nå trengs separat
+ * til fordelingslinjen under).
  *
  * Spec-2-6: raden er nå en lenke til `/kjop/{id}` (Kjøp-detalj/redigering)
  * — Story 2.5s "ingen rad er trykkbar"-begrensning var eksplisitt scoped
@@ -23,6 +25,11 @@ import { formaterDato, formaterTall } from '../norsk-format';
  * Rota er et <li> (ikke <div>) siden komponenten alltid rendres inne i en
  * <ul className="kjopsrad-liste"> hos kallerne — semantisk listemarkup gir
  * skjermlesere antall/posisjon for radene.
+ *
+ * Fordelingslinjen (Annelis forslag 2026-12-05): viser kort- og
+ * Trumf-poeng separat, siden summen alene ikke sa noe om hvor mye hver
+ * kilde faktisk bidro med. Alltid vist (selv ved 0 Trumf-poeng), samme
+ * "aldri skjul et null"-filosofi som Poengfordeling.tsx.
  */
 export type KjopsradProps = {
   id: string;
@@ -30,12 +37,8 @@ export type KjopsradProps = {
   dato: Date;
   belopOre: number;
   kortNavn: string;
-  // Summen (kort+Trumf) for dette kjøpet.
-  poengSum: number;
-  // "ca." foran poengSum — bare sant når Trumf-delen av summen er over 0,
-  // identisk regel som Poengfordeling.tsx's "ca. 0 poeng"-fiks fra Story
-  // 2.4-reviewen (kallerne avgjør dette, se over).
-  visCa: boolean;
+  kortPoeng: number;
+  trumfPoeng: number;
 };
 
 // Samme øre→kroner-retning som saldo-form.tsx/mal-form.tsx (komma som
@@ -50,7 +53,12 @@ function formaterBelop(belopOre: number): string {
   return oreDel === 0 ? `${kronerStreng} kr` : `${kronerStreng},${String(oreDel).padStart(2, '0')} kr`;
 }
 
-export default function Kjopsrad({ id, butikk, dato, belopOre, kortNavn, poengSum, visCa }: KjopsradProps) {
+export default function Kjopsrad({ id, butikk, dato, belopOre, kortNavn, kortPoeng, trumfPoeng }: KjopsradProps) {
+  // AR-6 / Story 2.5: samme "ca."-regel som før, bare flyttet hit fra
+  // kallerne — sann KUN når Trumf-delen av summen faktisk er over 0.
+  const visCa = trumfPoeng > 0;
+  const poengSum = kortPoeng + trumfPoeng;
+
   return (
     <li className="kjopsrad">
       <Link href={`/kjop/${id}`} className="kjopsrad__lenke">
@@ -60,6 +68,11 @@ export default function Kjopsrad({ id, butikk, dato, belopOre, kortNavn, poengSu
             {visCa ? `ca. ${formaterTall(poengSum)} poeng` : `${formaterTall(poengSum)} poeng`}
           </span>
         </div>
+        <p className="kjopsrad__fordeling">
+          {formaterTall(kortPoeng)} poeng kort
+          {' + '}
+          {visCa ? `ca. ${formaterTall(trumfPoeng)}` : formaterTall(trumfPoeng)} poeng Trumf
+        </p>
         <p className="kjopsrad__meta">
           {formaterDato(dato)} · {formaterBelop(belopOre)} · {kortNavn}
         </p>

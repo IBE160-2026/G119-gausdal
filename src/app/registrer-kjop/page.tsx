@@ -20,7 +20,7 @@ function beregnKjopsradPoeng(poengtransaksjoner: { kilde: string; poeng: number 
   const kortPoeng = poengtransaksjoner.find((rad) => rad.kilde === 'KORT')?.poeng ?? 0;
   const trumfPoeng = poengtransaksjoner.find((rad) => rad.kilde === 'TRUMF')?.poeng ?? 0;
 
-  return { poengSum: kortPoeng + trumfPoeng, visCa: trumfPoeng > 0 };
+  return { kortPoeng, trumfPoeng };
 }
 
 // FR-8 / UX-DR3: frittstående rute UTENFOR (app)-rutegruppen, fast
@@ -62,7 +62,7 @@ export default async function RegistrerKjopSide() {
           <h2 id={NYLIGE_KJOP_TITTEL_ID}>Nylige kjøp</h2>
           <ul>
             {nyligeKjop.map((rad) => {
-              const { poengSum, visCa } = beregnKjopsradPoeng(rad.poengtransaksjoner);
+              const { kortPoeng, trumfPoeng } = beregnKjopsradPoeng(rad.poengtransaksjoner);
 
               return (
                 <Kjopsrad
@@ -72,8 +72,8 @@ export default async function RegistrerKjopSide() {
                   dato={rad.kjopsdato}
                   belopOre={rad.belopOre}
                   kortNavn={rad.kort.navn}
-                  poengSum={poengSum}
-                  visCa={visCa}
+                  kortPoeng={kortPoeng}
+                  trumfPoeng={trumfPoeng}
                 />
               );
             })}

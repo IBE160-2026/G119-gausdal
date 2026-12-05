@@ -8,12 +8,31 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 - Anneli Gausdal
 
+## Om appen
+
+En app for SAS EuroBonus-medlemmer som bruker Trumf og SAS-tilknyttede betalingskort
+(Amex Elite, Mastercard Premium). Appen regner ut hvor mange poeng et kjøp gir — fordelt
+på kort og Trumf — slik at brukeren ikke må huske satser eller regne selv:
+
+- **Registrer kjøp** og se poengfordelingen (kort + Trumf) med en gang.
+- **Hjem** viser fremgang mot et poengmål, med overførte og ventende Trumf-poeng vist
+  separat (poeng regnes ikke med før Trumf-kronene faktisk er overført til EuroBonus).
+- **Før kjøp** anbefaler hvilket kort som gir flest poeng i en butikk, oppdatert mens du
+  skriver — ingen «Beregn»-knapp.
+- Alle beregninger gjøres av en egen regelmotor (`src/domain/`), ikke av en KI.
+
+v1 dekker Trumf og de to SAS-korttypene over — ikke andre poengkilder, og ikke
+fritekstregistrering med KI (planlagt i en senere epic).
+
 ## Forutsetninger
 
 - [Docker](https://www.docker.com/) med Docker Compose (for å kjøre appen)
 - [Node.js](https://nodejs.org/) 22 LTS og npm (for å kjøre tester lokalt uten Docker)
 
 Ingen nøkler eller nettverkstilgang er nødvendig for å starte appen eller kjøre testene i v1.
+Fritekstregistrering med KI er ikke bygget i v1 — appen bruker bare manuelle skjemaer, og
+vil fortsette å virke fullt ut selv etter at en fremtidig KI-nøkkel (`OpenRouter`, NFR-2)
+eventuelt legges til senere.
 
 ## Kjøre appen
 
@@ -70,3 +89,11 @@ prisma/     # datamodell og migreringer (AD-3)
 tests/      # Vitest mot domain/
 docs/       # PRD, vedlegg, prosessdokumentasjon
 ```
+
+## Dokumentasjon
+
+- [`docs/prd.md`](docs/prd.md) — produktkrav (FR-/NFR-/AR-IDer brukt i koden og commit-meldingene).
+- [`_bmad-output/planning-artifacts/epics.md`](_bmad-output/planning-artifacts/epics.md) — historiene (epics/stories) appen er bygget fra, med akseptansekriterier.
+- [`docs/vedlegg-satser.md`](docs/vedlegg-satser.md) / [`docs/verifiseringsliste.md`](docs/verifiseringsliste.md) — satsene appen bruker, og hvor sikre de er.
+- [`.logs/`](.logs/) — sesjonslogger: oppgave, plan og resultat for hver utviklingsøkt, per bruker.
+- `docs/prosess/README.md` — oversikt over hele prosessen fra idé til kode, inkl. eksempler på feil KI-generert kode som ble funnet og rettet (kommer i en senere historie i Epic 5 hvis den ikke allerede finnes når du leser dette).

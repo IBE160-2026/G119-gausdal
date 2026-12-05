@@ -3,6 +3,8 @@ import { krevSesjon } from '../krev-sesjon';
 import { db } from '../db';
 import { formaterTall } from '../norsk-format';
 import { nermesteFlyPremiumNiva } from '../../domain/fly-premium';
+import { beregnOverfortOgVentendeTrumfPoeng } from '../../domain/trumf';
+import { hentAktivSats } from '../registrer-kjop/sats';
 import Hovedtallkort from '../components/hovedtallkort';
 import Malkort from '../components/malkort';
 
@@ -22,19 +24,32 @@ export default async function HjemSide() {
   const sesjon = await krevSesjon();
   const brukerId = sesjon.user.id;
 
-  const [brukerProfil, brukerKort, kortpoengSum] = await Promise.all([
-    db.brukerProfil.findUnique({ where: { brukerId } }),
-    db.brukerKort.findMany({ where: { brukerId }, include: { kort: true } }),
-    // Story 2.4 (AR-6): «poeng nå» = startverdi + SUM(brukerens KORT-
-    // Poengtransaksjon.poeng). Trumf-poeng telles IKKE inn her ennå (bare
-    // OVERFØRTE Trumf-poeng skal telle — det skillet bygges i Epic 3), de
-    // vises bare i Poengfordelingen rett etter lagring (spec-2-4
-    // Boundaries).
-    db.poengtransaksjon.aggregate({
-      where: { kilde: 'KORT', kjop: { brukerId } },
-      _sum: { poeng: true },
-    }),
-  ]);
+  const [
+    brukerProfil,
+    brukerKort,
+    kortpoengSum,
+    trumfKronerSum,
+    trumfTilEurobonusSats,
+    overforingsgrenseSats,
+  ] = await Promise.all([
+      db.brukerProfil.findUnique({ where: { brukerId } }),
+      db.brukerKort.findMany({ where: { brukerId }, include: { kort: true } }),
+      // Story 2.4 (AR-6): «poeng nå» = startverdi + SUM(brukerens KORT-
+      // Poengtransaksjon.poeng).
+      db.poengtransaksjon.aggregate({
+        where: { kilde: 'KORT', kjop: { brukerId } },
+        _sum: { poeng: true },
+      }),
+      // Story 3.2 (FR-17): totalt opptjente Trumf-kroner regnes fra
+      // allerede lagrede Poengtransaksjon-rader (AR-6: aldri regnet om fra
+      // kjøpshistorikken på nytt), lagt til startverdien under.
+      db.poengtransaksjon.aggregate({
+        where: { kilde: 'TRUMF', kjop: { brukerId } },
+        _sum: { trumfKronerOre: true },
+      }),
+      hentAktivSats('Trumf', 'TRUMF_TIL_EUROBONUS'),
+      hentAktivSats('Trumf', 'TRUMF_OVERFORINGSGRENSE'),
+    ]);
 
   // Skal ikke skje (layout.tsx redirecter ellers) — defensivt fallback i
   // stedet for å krasje siden hvis det likevel gjør det (f.eks. en
@@ -44,7 +59,22 @@ export default async function HjemSide() {
   }
 
   const poengmal = brukerProfil.poengmal;
-  const poengNa = (brukerProfil.bonuspoengIDag ?? 0) + (kortpoengSum._sum.poeng ?? 0);
+
+  // Story 3.2 (FR-17): skal ikke skje (begge satsene er seedet, se
+  // prisma/seed.ts) — fail gracefully i stedet for å krasje hele Hjem hvis
+  // en av dem likevel mangler, samme filosofi som brukerProfil-sjekken over.
+  const trumfKronerOpptjentOre = (brukerProfil.trumfKronerOre ?? 0) + (trumfKronerSum._sum.trumfKronerOre ?? 0);
+  const { overfortPoeng, ventendePoeng } =
+    trumfTilEurobonusSats && overforingsgrenseSats
+      ? beregnOverfortOgVentendeTrumfPoeng(
+          trumfKronerOpptjentOre,
+          overforingsgrenseSats.verdi.toNumber(),
+          trumfTilEurobonusSats.verdi.toNumber(),
+          brukerProfil.trumfKoblet,
+        )
+      : { overfortPoeng: 0, ventendePoeng: 0 };
+
+  const poengNa = (brukerProfil.bonuspoengIDag ?? 0) + (kortpoengSum._sum.poeng ?? 0) + overfortPoeng;
 
   // Boundaries: Companion Ticket/Fly Premium-kortene re-sjekkes mot de
   // faktiske BrukerKort-radene her, ikke bare det lagrede flagget — kortet
@@ -73,7 +103,7 @@ export default async function HjemSide() {
     <main>
       <h1>Hjem</h1>
 
-      <Hovedtallkort poengNa={poengNa} poengmal={poengmal} />
+      <Hovedtallkort poengNa={poengNa} poengmal={poengmal} ventende={ventendePoeng} />
 
       <p className="tempolinje">{TEMPOLINJE_TEKST}</p>
 

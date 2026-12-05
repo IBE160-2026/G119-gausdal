@@ -291,6 +291,16 @@ h1 {
   background-color: var(--farge-pending);
 }
 
+/* Story 3.2 (UX-DR13): bredde-overgangen skal BARE kjøre når brukerens
+   system tillater bevegelse — gatet "på" i stedet for gatet "av", slik at
+   standard (ingen media-query-treff) alltid betyr ingen animasjon. */
+@media (prefers-reduced-motion: no-preference) {
+  .fremdriftsbar__overfort,
+  .fremdriftsbar__ventende {
+    transition: width 0.3s ease-out;
+  }
+}
+
 .fremdriftsbar__forklaring {
   margin: 0;
   font-family: var(--font-family-base);

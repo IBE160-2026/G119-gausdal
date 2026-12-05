@@ -168,6 +168,21 @@ export const SATS_SEED = [
     // bare "delvis"/uverifiserte (verifisertDato: null).
     verifisertDato: new Date('2026-11-17T00:00:00.000Z'),
   },
+  {
+    kilde: 'Trumf',
+    poengtype: 'TRUMF_OVERFORINGSGRENSE',
+    // FR-17 / spec-3-2: 200 Trumf-kroner, i øre (AD-5) -- samme tall som
+    // bekreftes AV samme kilde som TRUMF_TIL_EUROBONUS (se verifisertDato
+    // under), ikke en separat, uverifisert påstand.
+    verdi: new Prisma.Decimal('20000'),
+    gyldigFra: SATS_GYLDIG_FRA,
+    gyldigTil: null,
+    kildeUrl: 'https://www.trumf.no',
+    // docs/verifiseringsliste.md punkt 4: samme Trumf-app-skjermbilde som
+    // bekreftet TRUMF_TIL_EUROBONUS ("200,00 Trumf-kroner ga 2 700
+    // EuroBonus-poeng") bekrefter satsen OG overføringsgrensen samtidig.
+    verifisertDato: new Date('2026-11-17T00:00:00.000Z'),
+  },
 ] as const;
 
 async function seedSatser() {

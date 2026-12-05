@@ -13,9 +13,13 @@ import Fremdriftsbar from './fremdriftsbar';
 export type HovedtallkortProps = {
   poengNa: number;
   poengmal: number;
+  // Story 3.2 (FR-17): Trumf-poeng som venter på overføring (under neste
+  // hele overføringsgrense) — `poengNa` er allerede OVERFØRT-tallet
+  // (bonuspoengIDag + kortpoeng + overførte Trumf-poeng, se (app)/page.tsx).
+  ventende: number;
 };
 
-export default function Hovedtallkort({ poengNa, poengmal }: HovedtallkortProps) {
+export default function Hovedtallkort({ poengNa, poengmal, ventende }: HovedtallkortProps) {
   // UX-DR13: skjermleser-teksten kommer fra Fremdriftsbar under (samme
   // informasjon). Tallene her er aria-hidden for å unngå at en skjermleser
   // leser opp det samme to ganger på rad.
@@ -29,7 +33,7 @@ export default function Hovedtallkort({ poengNa, poengmal }: HovedtallkortProps)
           av {formaterTall(poengmal)} poeng
         </p>
       </div>
-      <Fremdriftsbar overfort={poengNa} ventende={0} mal={poengmal} />
+      <Fremdriftsbar overfort={poengNa} ventende={ventende} mal={poengmal} />
     </section>
   );
 }

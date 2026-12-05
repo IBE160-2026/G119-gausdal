@@ -11,8 +11,8 @@ const FORVENTET_GYLDIG_FRA = new Date('2026-11-17T00:00:00.000Z');
 // («Satser fra product brief» og «Trumf») og de ni Trumf-butikkene i
 // docs/verifiseringsliste.md punkt 6.
 describe('SATS_SEED (FR-15)', () => {
-  it('har nøyaktig fem satser', () => {
-    expect(SATS_SEED).toHaveLength(5);
+  it('har nøyaktig seks satser', () => {
+    expect(SATS_SEED).toHaveLength(6);
   });
 
   it('Amex Elite: 20 poeng per 100 kr, kortpoeng', () => {
@@ -58,14 +58,27 @@ describe('SATS_SEED (FR-15)', () => {
     expect(sats?.gyldigFra).toEqual(FORVENTET_GYLDIG_FRA);
   });
 
-  it('kun Trumf til EuroBonus er markert som verifisert (docs/verifiseringsliste.md: punkt 4 bekreftet, resten «delvis»)', () => {
-    const verifisert = SATS_SEED.find(
-      (s) => s.kilde === 'Trumf' && s.poengtype === 'TRUMF_TIL_EUROBONUS',
+  it('Trumf-overføringsgrense: 200 Trumf-kroner (20 000 øre)', () => {
+    const sats = SATS_SEED.find(
+      (s) => s.kilde === 'Trumf' && s.poengtype === 'TRUMF_OVERFORINGSGRENSE',
     );
-    expect(verifisert?.verifisertDato).toEqual(new Date('2026-11-17T00:00:00.000Z'));
+    expect(sats?.verdi.toString()).toBe('20000');
+    expect(sats?.kildeUrl).toBe('https://www.trumf.no');
+    expect(sats?.gyldigFra).toEqual(FORVENTET_GYLDIG_FRA);
+  });
+
+  it('Trumf til EuroBonus og overføringsgrensen er markert som verifisert sammen (docs/verifiseringsliste.md: punkt 4 bekreftet, samme Trumf-app-skjermbilde, resten «delvis»)', () => {
+    const verifiserteTyper = ['TRUMF_TIL_EUROBONUS', 'TRUMF_OVERFORINGSGRENSE'];
+    const verifiserte = SATS_SEED.filter(
+      (s) => s.kilde === 'Trumf' && verifiserteTyper.includes(s.poengtype),
+    );
+    expect(verifiserte).toHaveLength(2);
+    for (const sats of verifiserte) {
+      expect(sats.verifisertDato).toEqual(new Date('2026-11-17T00:00:00.000Z'));
+    }
 
     const uverifiserte = SATS_SEED.filter(
-      (s) => !(s.kilde === 'Trumf' && s.poengtype === 'TRUMF_TIL_EUROBONUS'),
+      (s) => !(s.kilde === 'Trumf' && verifiserteTyper.includes(s.poengtype)),
     );
     expect(uverifiserte).toHaveLength(4);
     for (const sats of uverifiserte) {

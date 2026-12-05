@@ -4,7 +4,7 @@
 |---|---|
 | Versjon | 0.1 (utkast) |
 | Dato | 2026-11-11 |
-| Bygger på | [`product-brief.md`](../product-brief.md), [`docs/vedlegg-satser.md`](vedlegg-satser.md) |
+| Bygger på | [`product-brief.md`](product-brief.md), [`vedlegg-satser.md`](vedlegg-satser.md) |
 | Status | Utkast til gjennomgang. Satser er ikke verifisert (se vedlegg). |
 
 ## 1. Mål

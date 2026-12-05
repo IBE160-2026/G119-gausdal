@@ -1,6 +1,6 @@
 # Product Brief: EuroBonus Poeng-stacker
 
-> Revidert 2026-11-11 etter tilbakemelding fra faglærer (2026-10-06). Strukturert etter malen. Detaljerte satser og regler ligger i [`docs/vedlegg-satser.md`](docs/vedlegg-satser.md). Kravene er videreført i [`docs/prd.md`](docs/prd.md).
+> Revidert 2026-11-11 etter tilbakemelding fra faglærer (2026-10-06). Strukturert etter malen. Detaljerte satser og regler ligger i [`vedlegg-satser.md`](vedlegg-satser.md). Kravene er videreført i [`prd.md`](prd.md).
 
 ## Sammendrag
 
@@ -41,7 +41,7 @@ Nordmenn med aktivt SAS EuroBonus-medlemskap som reiser jevnlig og/eller bevisst
 
 ## Suksesskriterier
 
-Kriteriene kan testes. Forventede verdier regnes ut for hånd og kontrolleres mot offisielle kilder **før** regelmotoren bygges (se [`docs/vedlegg-satser.md`](docs/vedlegg-satser.md), testtabellen).
+Kriteriene kan testes. Forventede verdier regnes ut for hånd og kontrolleres mot offisielle kilder **før** regelmotoren bygges (se [`vedlegg-satser.md`](vedlegg-satser.md), testtabellen).
 
 1. Regelmotoren gir riktig bonuspoeng og nivåpoeng, fordelt på kilde, for alle 10–15 kjøpene i testtabellen. Eksempel: 450 kr på Kiwi med SAS Amex Elite gir 90 bonuspoeng og 27 nivåpoeng fra kortet (20 og 6 per 100 kr, avrundingsregel avklares), pluss Trumf-poeng.
 2. Fritekst som «450 kr Kiwi SAS Amex» gir riktig tolket kjøp i minst 8 av 10 testsetninger; usikre felt vises for bekreftelse i stedet for å gjettes.

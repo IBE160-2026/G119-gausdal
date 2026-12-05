@@ -98,6 +98,7 @@ docs/       # PRD, vedlegg, prosessdokumentasjon
 
 ## Dokumentasjon
 
+- [`docs/product-brief.md`](docs/product-brief.md) — opprinnelig idé og problem.
 - [`docs/prd.md`](docs/prd.md) — produktkrav (FR-/NFR-/AR-IDer brukt i koden og commit-meldingene).
 - [`_bmad-output/planning-artifacts/epics.md`](_bmad-output/planning-artifacts/epics.md) — historiene (epics/stories) appen er bygget fra, med akseptansekriterier.
 - [`docs/vedlegg-satser.md`](docs/vedlegg-satser.md) / [`docs/verifiseringsliste.md`](docs/verifiseringsliste.md) — satsene appen bruker, og hvor sikre de er.

@@ -117,3 +117,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-2-for-kjop-skjermen.md`
   summary: Ingen automatisert lint-regel/test hindrer `for-kjop-form.tsx` fra å noensinne kalle en Server Action eller `fetch` for selve anbefalingsberegningen — i dag bare bekreftet manuelt (grep), ikke håndhevet.
   evidence: Reelt, men å bygge en egen vakt for akkurat denne ene komponentens arkitektur-garanti er mer infrastruktur enn denne historien skal bygge — koderegjennomgang + den eksisterende domainBoundary-lint-regelen (AR-2) er de etablerte sikringsnettene i dag. Funnet av verification-gap-reviewer.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-5-2-eksempeldata-som-viser-appen.md`
+  summary: `seedTestbrukerProfil()`s "allerede seedet"-vakt sjekker bare om MINST ett `Kjop` finnes, ikke om alle 13 faktisk ble skrevet — hvis prosessen dør midt i løkken (f.eks. etter rad 3 av 13), vil hver senere kjøring se den ene raden og aldri fullføre resten. Permanent, ufullstendig eksempeldata uten noen gjenopprettingsvei.
+  evidence: Reelt, men lav sannsynlighet i praksis (13 lette, sekvensielle lokale DB-transaksjoner uten nettverkskall) og fiksen krever en mer kompleks per-rad-dedup (ikke bare "finnes minst én") for å ikke risikere dobbel-innsetting av radene som allerede lyktes. Funnet av blind-hunter.

@@ -2,7 +2,7 @@
 title: 'Før kjøp-skjermen'
 type: 'feature'
 created: '2026-12-05'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []
@@ -120,14 +120,15 @@ skriving noe sted -- ren visning (FR-22), ingenting "bekreftes" eller persistere
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/app/(app)/for-kjop/beregn-visning.ts` (ny) -- ren sammenstillingsfunksjon --
+- [x] `src/app/(app)/for-kjop/beregn-visning.ts` (ny) -- ren sammenstillingsfunksjon --
   FR-22, FR-23, FR-2.
-- [ ] `src/app/(app)/for-kjop/for-kjop-form.tsx` (ny) -- live skjema, ingen
+- [x] `src/app/(app)/for-kjop/for-kjop-form.tsx` (ny) -- live skjema, ingen
   Beregn-knapp -- UX-DR7, UX-DR15.
-- [ ] `src/app/(app)/for-kjop/page.tsx` -- datainnhenting -- FR-22.
-- [ ] `src/app/components/anbefalingskort.tsx` (ny) -- UX-DR12.
-- [ ] `src/app/tema.css` -- `.anbefalingskort*`.
-- [ ] `tests/for-kjop-beregn-visning.test.ts`, `tests/for-kjop-page.test.ts` (nye).
+- [x] `src/app/(app)/for-kjop/page.tsx` -- datainnhenting -- FR-22.
+- [x] `src/app/components/anbefalingskort.tsx` (ny) -- UX-DR12.
+- [x] `src/app/tema.css` -- `.anbefalingskort*`.
+- [x] `tests/for-kjop-beregn-visning.test.ts`, `tests/for-kjop-page.test.ts`,
+  `tests/anbefalingskort.test.ts` (nye).
 
 **Acceptance Criteria:**
 - Given jeg er på Før kjøp, when jeg skriver beløp og velger butikk, then
@@ -144,9 +145,121 @@ skriving noe sted -- ren visning (FR-22), ingenting "bekreftes" eller persistere
 
 ## Implementation Notes
 
+Dispatchet til egen agent (dispatch-rute, gitt størrelsen). Verifisert selv etterpå.
+
+**Filer:** `src/app/(app)/for-kjop/beregn-visning.ts` (ny, ren funksjon), `src/app/(app)/
+for-kjop/for-kjop-form.tsx` (ny, client), `src/app/(app)/for-kjop/page.tsx`
+(full omskriving av stubben), `src/app/components/anbefalingskort.tsx` (ny),
+`src/app/tema.css` (nye klasser, FØRSTE bruk av `--farge-accent-soft`),
+`tests/for-kjop-beregn-visning.test.ts`, `tests/for-kjop-page.test.ts`,
+`tests/anbefalingskort.test.ts` (alle nye).
+
+**Egen verifisering (før review):** bekreftet AC-eksempelets tall (160/120/268/228/108)
+ved å spore koden manuelt. `npm run lint`/`tsc --noEmit` 0 feil, `npm test` 218/218.
+Egen Docker/HTTP-verifisering mot ekte Postgres (ikke bare agentens egenrapport, og ikke
+bare mock-tester): logget inn som den seedete testbrukeren, hentet `/for-kjop`,
+bekreftet i selve HTML/flight-payloaden at begge kort (Amex 20, Mastercard 15), alle ni
+butikker (`amexGodtas: true`), `trumfBonusSatsPer100Kr: 1`, `trumfKoblet: true` og
+tom-tilstand-teksten faktisk nådde klienten korrekt.
+
+**3 parallelle gjennomganger (blind-hunter, edge-case-hunter, verification-gap), 16
+unike funn etter dedupe, alle selv verifisert mot koden FØR triage — inkludert å lese
+`registrer-kjop/kjop-validering.ts` på nytt og krysjekke mot epics.md's eksakte AC-tekst
+for Story 4.1 for å avgjøre et par motstridende tolkninger.**
+
+**Patchet (10):** Viktigst — "Trumf: 0 poeng" ble vist UTEN noen forklaring når
+`trumfKoblet` var usann i en faktisk Trumf-butikk (epics.md's Story 4.1-AC krever
+eksplisitt "årsaken følger med") — rettet med et nytt `trumfForklaring`-felt som velger
+mellom to tekster (eller `null`). En knekt "Godtas i ."-setning når "Annen butikk" var
+valgt med tomt fritekstfelt — rettet ved å utvide tom-tilstanden til også å dekke tomt
+butikknavn. Uavgjort-tiebreaket avhengte av en ikke-garantert databaserekkefølge —
+rettet med en deterministisk `orderBy`. Skjermleser-annonseringen kunne bli støyende
+under fritekst-tasting — rettet med en 500 ms debounce KUN på selve annonseringsteksten
+(de visuelle kortene oppdateres fortsatt instant, UX-DR7 uendret). "Godtas i {butikk}"
+viste brukerens rå skrivemåte i stedet for butikkens kanoniske navn — rettet. Pluss 4
+nye tester (render-test av `Anbefalingskort`, selektiv fail-gracefully-filtrering, kun
+én av to Trumf-satser mangler, `amexGodtas: false` på en funnet butikk) og en rettet
+testantall-rapportering (faktisk 36 nye, ikke 20).
+
+**Utsatt til `deferred-work.md` (2, ingen av dem regresjoner fra denne historien):**
+- `Poengfordeling`/`kjop-validering.ts` (Story 2.4) gater ALDRI Trumf-poeng på
+  `trumfKoblet`, i motsetning til denne historiens (korrekte, AC-krevde) gating — en
+  reell, pre-eksisterende inkonsistens mellom "Før kjøp"-forhåndsvisningen og det som
+  faktisk vises rett etter et registrert kjøp, men Story 2.4s allerede skipede kode,
+  ikke noe denne historien skal endre.
+- Ingen automatisert vakt (lint/test) hindrer `for-kjop-form.tsx` fra noensinne å kalle
+  en Server Action/`fetch` — verifisert manuelt, men ikke verdt ny infrastruktur for én
+  komponent.
+
+**Avvist (3):** to kort der bare ett har gyldig sats viser ingen indikasjon på det
+andre — matcher det etablerte "fail gracefully, vis aldri en DB-konfigurasjonsfeil"-
+mønsteret Hjem allerede bruker; "Annen butikk"-fritekst nullstilles ikke ved bytte bort
+og tilbake — bekreftet identisk med `RegistrerKjopForm`, eksplisitt krevd av spec-ens
+Boundaries; duplikerte kort-kode-konstanter — bekreftet pre-eksisterende kodebase-bredt
+mønster.
+
+**Egen verifisering (etter patch):** `npm run lint`/`tsc --noEmit` 0 feil, `npm test`
+237/237 grønt (opp fra 218). Bygget Docker-containeren på nytt med den patchede koden,
+logget inn på nytt og bekreftet `/for-kjop` fortsatt svarer 200 med korrekt data i
+payloaden (ingen krasj fra de nye feltene `trumfForklaring`/`butikkNavnVisning`). Selve
+den LIVE tastetrykk-for-tastetrykk-oppdateringen og debounce-timingen er IKKE sett i en
+ekte nettleser av noen i denne prosessen (ingen nettlesertilgjengelig verktøy tilgjengelig
+for verken implementeringsagenten eller meg) — dette er dekket av 26 enhetstester mot
+den samme rene funksjonen klienten kaller, men Annelis egen nettleser-bekreftelse er
+spesielt viktig for akkurat denne historien.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+3 parallelle gjennomganger (blind-hunter, edge-case-hunter, verification-gap) mot hele
+diffen, 16 unike funn etter dedupe.
+
+1. [Høyest] "Trumf: 0 poeng" uten forklaring når `trumfKoblet` er usann i en faktisk
+   Trumf-butikk — bekreftet av alle tre reviewere, og epics.md's Story 4.1-AC krever
+   eksplisitt "årsaken følger med". **Rute: patch** — nytt `trumfForklaring`-felt.
+2. "Godtas i ." (knekt setning) når "Annen butikk" er valgt med tomt fritekstfelt men
+   gyldig beløp. **Rute: patch** — tom-tilstanden utvidet til også å dekke tomt
+   butikknavn.
+3. Uavgjort-tiebreak avhenger av en ikke-garantert DB-rekkefølge
+   (`brukerKort.findMany` uten `orderBy`). **Rute: patch** — deterministisk `orderBy`
+   lagt til.
+4. Skjermleser-annonsering støyende under fritekst-tasting (ingen debounce på
+   selve beregningen, per UX-DR7). **Rute: patch** — 500 ms debounce KUN på
+   aria-live-teksten, visuelle kort uendret instant.
+5. "Godtas i {butikk}" viste rå brukerinnskrevet skrivemåte, ikke kanonisk butikknavn.
+   **Rute: patch** — nytt `butikkNavnVisning`-felt.
+6. Ingen render-test av `Anbefalingskort` (bare data-laget testet). **Rute: patch** —
+   ny `tests/anbefalingskort.test.ts` (renderToStaticMarkup, samme mønster som
+   `kjopsrad.test.ts` — ikke begrenset av den kjente testing-library-mangelen, siden
+   komponenten ikke har hooks).
+7. "Fail gracefully"-testen for manglende kortsats beviste ikke selektiv filtrering
+   (bare "alt filtreres bort", ikke "ett gyldig overlever ved siden av ett ugyldig").
+   **Rute: patch** — ny test med to kort, én mangler sats.
+8. `trumfSatser: null`-testen dekket bare "begge satser mangler", ikke "akkurat én".
+   **Rute: patch** — ny test.
+9. `amexGodtas: false` på en FUNNET butikk var utestet (alle fixtures hadde `true`).
+   **Rute: patch** — ny test.
+10. Rapportert testantall ("20 nye") var feil (faktisk 17, nå 36 etter patch-runden).
+    **Rute: patch** (dokumentasjon) — korrigert.
+11. `Poengfordeling`/`kjop-validering.ts` (Story 2.4) gater ikke Trumf-poeng på
+    `trumfKoblet`, i motsetning til denne historien. **Verdikt: reelt, men
+    pre-eksisterende Story 2.4-kode, ikke en regresjon herfra.** **Rute: defer** —
+    logget i `deferred-work.md`.
+12. Ingen automatisert vakt mot at `for-kjop-form.tsx` kaller en Server Action/`fetch`.
+    **Verdikt: reelt, men mer infrastruktur enn denne historien skal bygge.** **Rute:
+    defer** — logget i `deferred-work.md`.
+13. To kort, bare ett med gyldig sats -> det andre forsvinner stille. **Verdikt: false
+    som "mangel"** — matcher det allerede etablerte fail-gracefully-mønsteret Hjem
+    bruker for akkurat samme "skal ikke skje"-kategori. **Avvist.**
+14. "Annen butikk"-fritekst nullstilles ikke ved bytte bort og tilbake. **Verdikt:
+    false som "ny regresjon"** — identisk, bevisst gjenbrukt mønster fra
+    `RegistrerKjopForm`, eksplisitt krevd av Boundaries. **Avvist.**
+15. Duplikerte kort-kode-konstanter per fil. **Verdikt: low, pre-eksisterende
+    kodebase-bredt mønster.** **Avvist.**
+16. Flere mindre funn (f.eks. aria-live uten debounce i utgangspunktet — dekket av #4
+    over; alle øvrige funn fra de tre rapportene er dekket av punktene over eller var
+    rene "ikke-funn" reviewerne selv bekreftet var korrekte).
 
 ## Verification
 

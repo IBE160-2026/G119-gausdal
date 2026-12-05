@@ -109,3 +109,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-2-fremdriftsbar-pa-hjem.md`
   summary: Enhver ny/endret rad i `SATS_SEED` (som den nye `TRUMF_OVERFORINGSGRENSE`-raden) krever at `npx prisma db seed` kjøres på nytt i et allerede provisjonert miljø — appen seeder ikke automatisk ved oppstart. Fram til det er gjort, slår `hentAktivSats` feil og Hjem faller tilbake til 0/0 for Trumf-delen, stille.
   evidence: Reelt, men ingen miljø utenom lokal utvikling finnes ennå — Epic 5 ("publisering på Vercel") er fortsatt backlog. Bør tas med som et sjekkpunkt når publiseringshistorien bygges. Funnet av blind-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-2-for-kjop-skjermen.md`
+  summary: `Poengfordeling`/`registrer-kjop/kjop-validering.ts` (Story 2.4) gater ALDRI Trumf-poeng på `trumfKoblet` — i motsetning til Story 4.1/4.2s eksplisitte AC-krav om at "Før kjøp"-anbefalingen skal vise 0 Trumf-poeng (med forklaring) når Trumf ikke er koblet. En bruker kan derfor se et Trumf-tall i "Før kjøp" og et ANNET (høyere) tall i Poengfordelingen rett etter å ha registrert det nøyaktig samme kjøpet.
+  evidence: Reelt og bekreftet ved å lese `kjop-validering.ts` på nytt — ingen `trumfKoblet`-sjekk finnes der. Pre-eksisterende siden Story 2.4 (før Epic 3 innførte `trumfKoblet`-gating-konseptet i det hele tatt), ikke en regresjon fra Story 4.2, som korrekt følger sin egen, nyere AC. Funnet av blind-hunter.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-2-for-kjop-skjermen.md`
+  summary: Ingen automatisert lint-regel/test hindrer `for-kjop-form.tsx` fra å noensinne kalle en Server Action eller `fetch` for selve anbefalingsberegningen — i dag bare bekreftet manuelt (grep), ikke håndhevet.
+  evidence: Reelt, men å bygge en egen vakt for akkurat denne ene komponentens arkitektur-garanti er mer infrastruktur enn denne historien skal bygge — koderegjennomgang + den eksisterende domainBoundary-lint-regelen (AR-2) er de etablerte sikringsnettene i dag. Funnet av verification-gap-reviewer.

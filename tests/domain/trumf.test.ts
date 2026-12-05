@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { beregnTrumfBonusOre, beregnTrumfPoeng, erTorsdag } from '../../src/domain/trumf';
+import {
+  beregnOverfortOgVentendeTrumfPoeng,
+  beregnTrumfBonusOre,
+  beregnTrumfPoeng,
+  erTorsdag,
+} from '../../src/domain/trumf';
 
 const TRUMF_BONUS = 1;
 const TRUMF_BONUS_TRIPPEL = 3;
 const TRUMF_TIL_EUROBONUS = 13.5;
+// FR-17/spec-3-1: 200 Trumf-kroner i øre (docs/verifiseringsliste.md punkt 4) --
+// aldri hardkodet inni domain/trumf.ts selv, se Intent.
+const OVERFORINGSGRENSE_ORE = 20000;
 
 // FR-12: 2. desember 2026 er en onsdag, 3. desember 2026 er en torsdag
 // (bekreftet mot systemklokken i denne sesjonen).
@@ -143,6 +151,69 @@ describe('beregnTrumfPoeng (FR-14)', () => {
 
   it('bruker bare argumentene den får, uansett sats (SK-5/AR-4: kilde-agnostisk)', () => {
     expect(beregnTrumfPoeng(1000, 10)).toBe(100);
+  });
+});
+
+// FR-17 / AR-12: grensetilfellene fra spec-3-1s AC (0, 199,99, 200, 400
+// Trumf-kroner), pluss "ikke koblet"-regelen (FR-5).
+describe('beregnOverfortOgVentendeTrumfPoeng (FR-17)', () => {
+  it('0 Trumf-kroner, koblet -> 0 overført, 0 ventende', () => {
+    expect(beregnOverfortOgVentendeTrumfPoeng(0, OVERFORINGSGRENSE_ORE, TRUMF_TIL_EUROBONUS, true)).toEqual({
+      overfortPoeng: 0,
+      ventendePoeng: 0,
+    });
+  });
+
+  it('199,99 Trumf-kroner (19 999 øre), koblet -> ikke nok for en hel grense, alt ventende', () => {
+    expect(
+      beregnOverfortOgVentendeTrumfPoeng(19999, OVERFORINGSGRENSE_ORE, TRUMF_TIL_EUROBONUS, true),
+    ).toEqual({
+      overfortPoeng: 0,
+      ventendePoeng: 2699, // 19999 * 13,5 / 100 = 2699,865, rundet ned
+    });
+  });
+
+  it('200 Trumf-kroner (20 000 øre), koblet -> nøyaktig én hel grense, 2700 poeng overført, 0 ventende', () => {
+    expect(
+      beregnOverfortOgVentendeTrumfPoeng(20000, OVERFORINGSGRENSE_ORE, TRUMF_TIL_EUROBONUS, true),
+    ).toEqual({
+      overfortPoeng: 2700,
+      ventendePoeng: 0,
+    });
+  });
+
+  it('400 Trumf-kroner (40 000 øre), koblet -> to hele grenser, 5400 poeng overført, 0 ventende', () => {
+    expect(
+      beregnOverfortOgVentendeTrumfPoeng(40000, OVERFORINGSGRENSE_ORE, TRUMF_TIL_EUROBONUS, true),
+    ).toEqual({
+      overfortPoeng: 5400,
+      ventendePoeng: 0,
+    });
+  });
+
+  it('439,99 Trumf-kroner (43 999 øre), koblet -> to hele grenser overført, resten ventende', () => {
+    expect(
+      beregnOverfortOgVentendeTrumfPoeng(43999, OVERFORINGSGRENSE_ORE, TRUMF_TIL_EUROBONUS, true),
+    ).toEqual({
+      overfortPoeng: 5400,
+      ventendePoeng: 539, // 3999 øre * 13,5 / 100 = 539,865, rundet ned
+    });
+  });
+
+  it('Trumf ikke koblet (FR-5) -> 0 overført og 0 ventende, uansett opptjent beløp', () => {
+    expect(
+      beregnOverfortOgVentendeTrumfPoeng(40000, OVERFORINGSGRENSE_ORE, TRUMF_TIL_EUROBONUS, false),
+    ).toEqual({
+      overfortPoeng: 0,
+      ventendePoeng: 0,
+    });
+  });
+
+  it('bruker bare argumentene den får, uansett grense/sats (SK-5/AR-4: kilde-agnostisk)', () => {
+    expect(beregnOverfortOgVentendeTrumfPoeng(10000, 5000, 10, true)).toEqual({
+      overfortPoeng: 1000, // 2 hele grenser à 5000 øre = 10000 øre overført, 10000*10/100
+      ventendePoeng: 0,
+    });
   });
 });
 

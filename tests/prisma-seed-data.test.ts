@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SATS_SEED, BUTIKK_SEED } from '../prisma/seed';
+import { SATS_SEED, BUTIKK_SEED, TESTKJOP_SEED } from '../prisma/seed';
 
 // Story 2.1-review: `gyldigFra` for alle fem satsene er 2026-11-17 (datoen
 // skjermbildene/kontrollene i docs/vedlegg-satser.md er fra) — se
@@ -108,6 +108,60 @@ describe('BUTIKK_SEED (FR-23)', () => {
   it('alle ni godtar American Express (NorgesGruppen-kjeder)', () => {
     for (const butikk of BUTIKK_SEED) {
       expect(butikk.amexGodtas).toBe(true);
+    }
+  });
+});
+
+// Story 5.2 (NFR-1, NFR-6): AC-en krever 10-15 oppdiktede kjøp -- denne testen
+// bekrefter bare FORMEN på listen (antall, gyldige kortkoder, minst én butikk
+// utenfor de ni for å vise 0-Trumf-poeng-grenen) — selve poengberegningen gjøres
+// av de allerede testede domain-funksjonene når seed-skriptet faktisk kjører mot
+// en database (ikke gjentatt her, se tests/domain/).
+describe('TESTKJOP_SEED (Story 5.2, NFR-1)', () => {
+  it('har mellom 10 og 15 oppdiktede kjøp', () => {
+    expect(TESTKJOP_SEED.length).toBeGreaterThanOrEqual(10);
+    expect(TESTKJOP_SEED.length).toBeLessThanOrEqual(15);
+  });
+
+  it('alle radene bruker en gyldig kortkode', () => {
+    for (const rad of TESTKJOP_SEED) {
+      expect(['amex-elite', 'mastercard-premium']).toContain(rad.kortKode);
+    }
+  });
+
+  it('minst én rad bruker en butikk UTENFOR de ni (viser 0-Trumf-poeng-grenen)', () => {
+    const butikkNavn = new Set<string>(BUTIKK_SEED.map((b) => b.navn));
+    const utenforDeNi = TESTKJOP_SEED.filter((rad) => !butikkNavn.has(rad.butikk));
+    expect(utenforDeNi.length).toBeGreaterThanOrEqual(1);
+  });
+
+  // Review-triage (2026-12-05): en tidligere kodekommentar hevdet "åtte av ni"
+  // butikker, men koden brukte faktisk alle ni -- udekket av noen test. Denne
+  // testen beviser nå det FAKTISKE tallet, slik at kommentar/kode/test ikke kan
+  // drifte fra hverandre igjen.
+  it('de butikkene som ER blant de ni, bruker EKSAKT samme skrivemåte som BUTIKK_SEED', () => {
+    const butikkNavn = new Set<string>(BUTIKK_SEED.map((b) => b.navn));
+    const innenforDeNi = TESTKJOP_SEED.filter((rad) => butikkNavn.has(rad.butikk));
+    for (const rad of innenforDeNi) {
+      expect(BUTIKK_SEED.map((b) => b.navn)).toContain(rad.butikk);
+    }
+
+    const unikeTrumfButikker = new Set(innenforDeNi.map((rad) => rad.butikk));
+    expect(unikeTrumfButikker.size).toBe(9);
+  });
+
+  it('minst én rad har Trippel-Trumf, og den datoen er en faktisk torsdag', () => {
+    const trippelRader = TESTKJOP_SEED.filter((rad) => rad.trippelTrumf);
+    expect(trippelRader.length).toBeGreaterThanOrEqual(1);
+    for (const rad of trippelRader) {
+      const dato = new Date(`${rad.dato}T00:00:00.000Z`);
+      expect(dato.getUTCDay()).toBe(4); // 4 = torsdag
+    }
+  });
+
+  it('alle beløp er positive', () => {
+    for (const rad of TESTKJOP_SEED) {
+      expect(rad.belopKr).toBeGreaterThan(0);
     }
   });
 });

@@ -17,6 +17,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { hashPassword } from 'better-auth/crypto';
 import { Prisma } from '@prisma/client';
+import { beregnKortpoeng } from '../src/domain/kortpoeng';
+import { beregnTrumfBonusOre, beregnTrumfPoeng, erTorsdag } from '../src/domain/trumf';
 
 export const TEST_EPOST = 'petter@eksempel.test';
 export const TEST_PASSORD = 'kiwi-trumf-1808';
@@ -237,6 +239,167 @@ async function seedButikker() {
   console.log('Seed: butikkatalogen (de ni Trumf-butikkene) er oppdatert.');
 }
 
+// Story 5.2 (NFR-1, NFR-6): 13 oppdiktede kjøp (innenfor AC-ens 10-15-krav), spredt
+// over ALLE ni Trumf-butikkene (review-triage: en tidligere kommentar her sa feilaktig
+// "åtte av ni" -- koden har alltid brukt alle ni, bare kommentaren var utdatert) PLUSS
+// én butikk UTENFOR de ni ("Vinmonopolet" -- viser 0-Trumf-poeng-grenen i en ekte rad),
+// begge kort, én ekte torsdag (2026-11-05, bekreftet mot samme kalender
+// tests/domain/trumf.test.ts allerede bruker) med Trippel-Trumf. Bare oppdiktede KJØP
+// er hardkodet her -- selve POENGENE regnes nedenfor med de samme domain-funksjonene
+// og `SATS_SEED`-verdiene appen selv bruker, ikke egne, frittstående tall.
+export const TESTKJOP_SEED = [
+  { dato: '2026-11-03', butikk: 'KIWI', belopKr: 450, kortKode: 'amex-elite', trippelTrumf: false },
+  { dato: '2026-11-05', butikk: 'MENY', belopKr: 320, kortKode: 'mastercard-premium', trippelTrumf: true },
+  { dato: '2026-11-07', butikk: 'SPAR', belopKr: 180, kortKode: 'amex-elite', trippelTrumf: false },
+  { dato: '2026-11-10', butikk: 'Joker', belopKr: 95, kortKode: 'mastercard-premium', trippelTrumf: false },
+  { dato: '2026-11-12', butikk: 'CC Mat', belopKr: 610, kortKode: 'amex-elite', trippelTrumf: false },
+  { dato: '2026-11-14', butikk: "Jacob's", belopKr: 250, kortKode: 'mastercard-premium', trippelTrumf: false },
+  { dato: '2026-11-17', butikk: 'Lerøy Mat', belopKr: 340, kortKode: 'amex-elite', trippelTrumf: false },
+  { dato: '2026-11-19', butikk: 'Nærbutikken', belopKr: 120, kortKode: 'mastercard-premium', trippelTrumf: false },
+  { dato: '2026-11-21', butikk: 'Gigaboks', belopKr: 75, kortKode: 'amex-elite', trippelTrumf: false },
+  { dato: '2026-11-24', butikk: 'KIWI', belopKr: 530, kortKode: 'mastercard-premium', trippelTrumf: false },
+  { dato: '2026-11-26', butikk: 'Vinmonopolet', belopKr: 300, kortKode: 'amex-elite', trippelTrumf: false },
+  { dato: '2026-11-28', butikk: 'MENY', belopKr: 410, kortKode: 'amex-elite', trippelTrumf: false },
+  { dato: '2026-12-01', butikk: 'KIWI', belopKr: 275, kortKode: 'mastercard-premium', trippelTrumf: false },
+] as const;
+
+const KORT_KODE_TIL_SATS_KILDE_SEED: Record<string, string> = {
+  'amex-elite': 'SAS Amex Elite',
+  'mastercard-premium': 'SAS Mastercard Premium',
+};
+
+async function seedTestbrukerProfil() {
+  const db = await hentDb();
+  const bruker = await db.user.findUnique({ where: { email: TEST_EPOST } });
+  if (!bruker) {
+    console.warn('Seed: fant ikke testbrukeren -- hopper over profil/kort/kjøp.');
+    return;
+  }
+
+  const [kortRader, satsRader, butikkRader] = await Promise.all([
+    db.kort.findMany(),
+    db.sats.findMany(),
+    db.butikk.findMany(),
+  ]);
+  const kortPerKode = new Map(kortRader.map((k) => [k.kode, k]));
+  const satsPerKildePoengtype = new Map(satsRader.map((s) => [`${s.kilde}|${s.poengtype}`, s]));
+  // Review-triage: case-insensitiv, samme regel som den ekte skrivestien
+  // (registrer-kjop/kjop-validering.ts' `mode: 'insensitive'`-oppslag) --
+  // denne seed-dataen skal speile hvordan appen faktisk matcher butikker.
+  const trumfButikkerNedre = new Set(butikkRader.map((b) => b.navn.toLowerCase()));
+
+  // NFR-6: begge kort, idempotent -- samme "upsert per rad"-mønster som
+  // KORT_SEED/BUTIKK_SEED, endrer aldri en allerede satt kobling.
+  for (const kort of kortRader) {
+    await db.brukerKort.upsert({
+      where: { brukerId_kortId: { brukerId: bruker.id, kortId: kort.id } },
+      update: {},
+      create: { brukerId: bruker.id, kortId: kort.id },
+    });
+  }
+
+  await db.brukerProfil.upsert({
+    where: { brukerId: bruker.id },
+    update: {},
+    create: {
+      brukerId: bruker.id,
+      trumfKoblet: true,
+      kunSas: true,
+      poengmal: 180000,
+      // Begge sanne siden testbrukeren har begge kort (FR-2): Companion
+      // Ticket krever Amex Elite, Fly Premium krever Mastercard Premium.
+      harCompanionTicket: true,
+      harFlyPremium: true,
+      bonuspoengIDag: 20000,
+      bonuspoengSiste12Mnd: 50000,
+      amexForbrukOre: 500000,
+      trumfKronerOre: 15000,
+    },
+  });
+
+  console.log('Seed: testbrukerens kort og profil (poengmål, startverdier) er satt opp.');
+
+  // Idempotent: kjør kjøps-seedingen bare én gang per database (ikke på
+  // hver `docker compose up`, som ville doblet opp kjøpene ved restart).
+  const harKjopFraFor = await db.kjop.findFirst({ where: { brukerId: bruker.id } });
+  if (harKjopFraFor) {
+    console.log('Seed: testbrukeren har allerede registrerte kjøp. Gjør ingenting.');
+    return;
+  }
+
+  for (const rad of TESTKJOP_SEED) {
+    const valgtKort = kortPerKode.get(rad.kortKode);
+    if (!valgtKort) {
+      // Review-triage: skal ikke skje (kortkodene i TESTKJOP_SEED er faste
+      // literaler, se tests/prisma-seed-data.test.ts), men varsles i stedet
+      // for å stille hoppe over raden hvis de likevel skulle drifte.
+      console.warn(`Seed: fant ikke kortet "${rad.kortKode}" -- hopper over kjøpet hos ${rad.butikk}.`);
+      continue;
+    }
+
+    const belopOre = rad.belopKr * 100;
+    const kortSats = satsPerKildePoengtype.get(`${KORT_KODE_TIL_SATS_KILDE_SEED[rad.kortKode]}|KORTPOENG`);
+    if (!kortSats) {
+      console.warn(`Seed: fant ikke kortsats for "${rad.kortKode}" -- kortpoeng blir 0 for kjøpet hos ${rad.butikk}.`);
+    }
+    const kortpoeng = kortSats ? beregnKortpoeng(belopOre, kortSats.verdi.toNumber()) : 0;
+
+    const kjopsdato = new Date(`${rad.dato}T00:00:00.000Z`);
+    const erTrumfButikk = trumfButikkerNedre.has(rad.butikk.toLowerCase());
+    const trippelTrumfGyldig = rad.trippelTrumf && erTorsdag(kjopsdato);
+
+    let trumfPoeng = 0;
+    let trumfKronerOre: number | null = null;
+    let trumfSatsId: string | null = null;
+
+    if (erTrumfButikk) {
+      const trumfSats = satsPerKildePoengtype.get(
+        `Trumf|${trippelTrumfGyldig ? 'TRUMF_BONUS_TRIPPEL' : 'TRUMF_BONUS'}`,
+      );
+      const trumfTilEurobonusSats = satsPerKildePoengtype.get('Trumf|TRUMF_TIL_EUROBONUS');
+      if (trumfSats && trumfTilEurobonusSats) {
+        trumfKronerOre = beregnTrumfBonusOre(belopOre, trumfSats.verdi.toNumber(), true);
+        trumfPoeng = beregnTrumfPoeng(trumfKronerOre, trumfTilEurobonusSats.verdi.toNumber());
+        trumfSatsId = trumfSats.id;
+      }
+    }
+
+    await db.$transaction(async (tx) => {
+      const kjop = await tx.kjop.create({
+        data: {
+          brukerId: bruker.id,
+          belopOre,
+          butikk: rad.butikk,
+          kortId: valgtKort.id,
+          kjopsdato,
+          trippelTrumf: trippelTrumfGyldig,
+        },
+      });
+
+      await tx.poengtransaksjon.createMany({
+        data: [
+          {
+            kjopId: kjop.id,
+            kilde: 'KORT',
+            poeng: kortpoeng,
+            satsId: kortSats?.id ?? null,
+            trumfKronerOre: null,
+          },
+          {
+            kjopId: kjop.id,
+            kilde: 'TRUMF',
+            poeng: trumfPoeng,
+            satsId: trumfSatsId,
+            trumfKronerOre,
+          },
+        ],
+      });
+    });
+  }
+
+  console.log(`Seed: ${TESTKJOP_SEED.length} oppdiktede kjøp er registrert for testbrukeren.`);
+}
+
 // Story 2.1: kjør seed-kjeden bare når filen kjøres direkte som skript
 // (`tsx prisma/seed.ts`, enten manuelt eller via prisma.config.ts' `seed`-
 // kommando) — ikke bare av å importeres (tests/prisma-seed-data.test.ts
@@ -259,6 +422,7 @@ if (erHovedmodul) {
       await seedKort();
       await seedSatser();
       await seedButikker();
+      await seedTestbrukerProfil();
     } catch (error) {
       console.error('Seed feilet:', error);
       process.exitCode = 1;

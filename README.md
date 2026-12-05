@@ -60,6 +60,12 @@ ikke på nytt hvis den finnes):
 Logg inn med disse opplysningene på <http://localhost:3000/logg-inn>, eller
 opprett en ny konto på `/opprett-konto`.
 
+Testbrukeren har allerede begge kort, et poengmål og startverdier satt opp, pluss 13
+oppdiktede kjøp spredt over flere butikker og datoer — Hjem, Kjøp og Før kjøp viser
+meningsfulle tall med én gang, uten at du må registrere noe selv først. Kjøpene
+seedes bare én gang per database (ikke på nytt ved hver `docker compose up`), slik at
+egne, ekte kjøp du registrerer senere ikke overskrives.
+
 ## Kjøre tester
 
 ```sh

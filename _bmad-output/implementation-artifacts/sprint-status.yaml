@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 13:50
-last_updated: 12-05-2026 21:47
+last_updated: 12-05-2026 22:38
 project: G119-gausdal
 project_key: NOKEY
 tracking_system: file-system
@@ -65,8 +65,8 @@ development_status:
   4-2-før-kjøp-skjermen: review
   epic-4-retrospective: optional
 
-  epic-5: backlog
-  5-1-readme-som-sensor-kan-følge-uten-hjelp: backlog
+  epic-5: in-progress
+  5-1-readme-som-sensor-kan-følge-uten-hjelp: done
   5-2-eksempeldata-som-viser-appen: backlog
   5-3-ryddig-repo: backlog
   5-4-testplan-og-kvalitetssikring-dokumentert: backlog

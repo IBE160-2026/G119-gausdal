@@ -64,7 +64,7 @@ export default async function HjemSide() {
   // prisma/seed.ts) — fail gracefully i stedet for å krasje hele Hjem hvis
   // en av dem likevel mangler, samme filosofi som brukerProfil-sjekken over.
   const trumfKronerOpptjentOre = (brukerProfil.trumfKronerOre ?? 0) + (trumfKronerSum._sum.trumfKronerOre ?? 0);
-  const { overfortPoeng, ventendePoeng } =
+  const { overfortPoeng, ventendePoeng, ventendeKronerOre } =
     trumfTilEurobonusSats && overforingsgrenseSats
       ? beregnOverfortOgVentendeTrumfPoeng(
           trumfKronerOpptjentOre,
@@ -72,7 +72,7 @@ export default async function HjemSide() {
           trumfTilEurobonusSats.verdi.toNumber(),
           brukerProfil.trumfKoblet,
         )
-      : { overfortPoeng: 0, ventendePoeng: 0 };
+      : { overfortPoeng: 0, ventendePoeng: 0, ventendeKronerOre: 0 };
 
   const poengNa = (brukerProfil.bonuspoengIDag ?? 0) + (kortpoengSum._sum.poeng ?? 0) + overfortPoeng;
 
@@ -103,7 +103,12 @@ export default async function HjemSide() {
     <main>
       <h1>Hjem</h1>
 
-      <Hovedtallkort poengNa={poengNa} poengmal={poengmal} ventende={ventendePoeng} />
+      <Hovedtallkort
+        poengNa={poengNa}
+        poengmal={poengmal}
+        ventende={ventendePoeng}
+        ventendeKronerOre={ventendeKronerOre}
+      />
 
       <p className="tempolinje">{TEMPOLINJE_TEKST}</p>
 

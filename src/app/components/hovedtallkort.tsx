@@ -17,9 +17,18 @@ export type HovedtallkortProps = {
   // hele overføringsgrense) — `poengNa` er allerede OVERFØRT-tallet
   // (bonuspoengIDag + kortpoeng + overførte Trumf-poeng, se (app)/page.tsx).
   ventende: number;
+  // Restbeløpet (i øre) bak `ventende` — Anneli ba om å se Trumf-kroner i
+  // tillegg til poeng-estimatet, lettere å forstå hvor langt man er fra
+  // neste 200-kroners-overføring.
+  ventendeKronerOre: number;
 };
 
-export default function Hovedtallkort({ poengNa, poengmal, ventende }: HovedtallkortProps) {
+export default function Hovedtallkort({
+  poengNa,
+  poengmal,
+  ventende,
+  ventendeKronerOre,
+}: HovedtallkortProps) {
   // UX-DR13: skjermleser-teksten kommer fra Fremdriftsbar under (samme
   // informasjon). Tallene her er aria-hidden for å unngå at en skjermleser
   // leser opp det samme to ganger på rad.
@@ -33,7 +42,12 @@ export default function Hovedtallkort({ poengNa, poengmal, ventende }: Hovedtall
           av {formaterTall(poengmal)} poeng
         </p>
       </div>
-      <Fremdriftsbar overfort={poengNa} ventende={ventende} mal={poengmal} />
+      <Fremdriftsbar
+        overfort={poengNa}
+        ventende={ventende}
+        mal={poengmal}
+        ventendeKronerOre={ventendeKronerOre}
+      />
     </section>
   );
 }

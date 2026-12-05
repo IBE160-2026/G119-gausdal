@@ -161,6 +161,7 @@ describe('beregnOverfortOgVentendeTrumfPoeng (FR-17)', () => {
     expect(beregnOverfortOgVentendeTrumfPoeng(0, OVERFORINGSGRENSE_ORE, TRUMF_TIL_EUROBONUS, true)).toEqual({
       overfortPoeng: 0,
       ventendePoeng: 0,
+      ventendeKronerOre: 0,
     });
   });
 
@@ -170,6 +171,7 @@ describe('beregnOverfortOgVentendeTrumfPoeng (FR-17)', () => {
     ).toEqual({
       overfortPoeng: 0,
       ventendePoeng: 2699, // 19999 * 13,5 / 100 = 2699,865, rundet ned
+      ventendeKronerOre: 19999,
     });
   });
 
@@ -179,6 +181,7 @@ describe('beregnOverfortOgVentendeTrumfPoeng (FR-17)', () => {
     ).toEqual({
       overfortPoeng: 2700,
       ventendePoeng: 0,
+      ventendeKronerOre: 0,
     });
   });
 
@@ -188,6 +191,7 @@ describe('beregnOverfortOgVentendeTrumfPoeng (FR-17)', () => {
     ).toEqual({
       overfortPoeng: 5400,
       ventendePoeng: 0,
+      ventendeKronerOre: 0,
     });
   });
 
@@ -197,6 +201,7 @@ describe('beregnOverfortOgVentendeTrumfPoeng (FR-17)', () => {
     ).toEqual({
       overfortPoeng: 5400,
       ventendePoeng: 539, // 3999 øre * 13,5 / 100 = 539,865, rundet ned
+      ventendeKronerOre: 3999,
     });
   });
 
@@ -206,6 +211,7 @@ describe('beregnOverfortOgVentendeTrumfPoeng (FR-17)', () => {
     ).toEqual({
       overfortPoeng: 0,
       ventendePoeng: 0,
+      ventendeKronerOre: 0,
     });
   });
 
@@ -213,6 +219,7 @@ describe('beregnOverfortOgVentendeTrumfPoeng (FR-17)', () => {
     expect(beregnOverfortOgVentendeTrumfPoeng(10000, 5000, 10, true)).toEqual({
       overfortPoeng: 1000, // 2 hele grenser à 5000 øre = 10000 øre overført, 10000*10/100
       ventendePoeng: 0,
+      ventendeKronerOre: 0,
     });
   });
 });

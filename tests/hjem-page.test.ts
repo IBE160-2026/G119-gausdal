@@ -197,8 +197,11 @@ describe('HjemSide (Story 2.4, AR-6)', () => {
     const html = renderToStaticMarkup(await HjemSide());
 
     // Overført: floor(20000*13.5/100)=2700. Ventende: floor(5000*13.5/100)=675.
+    // ventendeKronerOre=5000 øre -> "50 Trumf-kroner" (Annelis forslag 2026-12-05).
     expect(html).toContain('2 700');
-    expect(html).toContain('aria-label="2 700 av 180 000 poeng, 675 venter på overføring"');
+    expect(html).toContain(
+      'aria-label="2 700 av 180 000 poeng, 675 venter på overføring (50 Trumf-kroner)"',
+    );
   });
 
   it('fail gracefully (skal ikke skje): akkurat ÉN manglende Trumf-sats gir 0 overført i stedet for å krasje', async () => {

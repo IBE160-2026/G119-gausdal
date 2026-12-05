@@ -63,6 +63,12 @@ export function beregnTrumfPoeng(trumfKronerOre: number, satsPoengPerKrone: numb
 export type OverfortOgVentendeTrumfPoeng = {
   overfortPoeng: number;
   ventendePoeng: number;
+  // Restbeløpet (i øre) under neste hele overføringsgrense -- samme tall
+  // `ventendePoeng` er regnet FRA, videreformidlet uendret slik at en
+  // kaller kan vise det rå Trumf-krone-beløpet i tillegg til poeng-
+  // estimatet (Hjems fremdriftsbar, se Fremdriftsbar). 0 når `trumfKoblet`
+  // er usann, samme filosofi som de to andre feltene.
+  ventendeKronerOre: number;
 };
 
 export function beregnOverfortOgVentendeTrumfPoeng(
@@ -72,7 +78,7 @@ export function beregnOverfortOgVentendeTrumfPoeng(
   trumfKoblet: boolean,
 ): OverfortOgVentendeTrumfPoeng {
   if (!trumfKoblet) {
-    return { overfortPoeng: 0, ventendePoeng: 0 };
+    return { overfortPoeng: 0, ventendePoeng: 0, ventendeKronerOre: 0 };
   }
 
   const overfortKronerOre =
@@ -82,5 +88,6 @@ export function beregnOverfortOgVentendeTrumfPoeng(
   return {
     overfortPoeng: beregnTrumfPoeng(overfortKronerOre, satsPoengPerKrone),
     ventendePoeng: beregnTrumfPoeng(ventendeKronerOre, satsPoengPerKrone),
+    ventendeKronerOre,
   };
 }

@@ -13,7 +13,22 @@ export type FremdriftsbarProps = {
   overfort: number;
   ventende: number;
   mal: number;
+  // Restbeløpet (i øre) bak `ventende`, i Trumf-kroner — vist som en liten
+  // tilleggslinje når ventende > 0, siden poeng-estimatet alene ikke sier
+  // noe om hvor langt man er fra neste 200-kroners-overføring.
+  ventendeKronerOre: number;
 };
+
+// Samme øre->kroner-retning som kjopsrad.tsx's formaterBelop, men uten
+// " kr"-suffiks — "Trumf-kroner" er selve enhetsordet i teksten den brukes
+// i, ikke en vanlig kronebeløp-visning.
+function formaterTrumfKroner(ore: number): string {
+  const kroner = Math.floor(ore / 100);
+  const oreDel = ore % 100;
+  const kronerStreng = formaterTall(kroner);
+
+  return oreDel === 0 ? kronerStreng : `${kronerStreng},${String(oreDel).padStart(2, '0')}`;
+}
 
 /**
  * UX-DR4: klamper de to segmentene visuelt til maks 100 % samlet, selv om
@@ -27,17 +42,17 @@ export function beregnProsenter(overfort: number, ventende: number, mal: number)
   return { prosentOverfort, prosentVentende };
 }
 
-export default function Fremdriftsbar({ overfort, ventende, mal }: FremdriftsbarProps) {
+export default function Fremdriftsbar({ overfort, ventende, mal, ventendeKronerOre }: FremdriftsbarProps) {
   const { prosentOverfort, prosentVentende } = beregnProsenter(overfort, ventende, mal);
 
-  // UX-DR13: eksakt skjermleser-ordlyd fra spec-1-6 Boundaries. Klausulen om
-  // ventende poeng legges bare til når ventende > 0 (ikke mulig i denne
-  // historien, men skrevet forward-kompatibelt for Epic 2/3).
+  // UX-DR13: eksakt skjermleser-ordlyd fra spec-1-6 Boundaries, utvidet med
+  // Trumf-kroner-klausulen (Annelis forslag 2026-12-05) — ny info skal ikke
+  // bare være visuell, skjermleseren skal få den samme opplysningen.
   const skjermleserTekst =
     ventende > 0
       ? `${formaterTall(overfort)} av ${formaterTall(mal)} poeng, ${formaterTall(
           ventende,
-        )} venter på overføring`
+        )} venter på overføring (${formaterTrumfKroner(ventendeKronerOre)} Trumf-kroner)`
       : `${formaterTall(overfort)} av ${formaterTall(mal)} poeng`;
 
   return (
@@ -56,6 +71,11 @@ export default function Fremdriftsbar({ overfort, ventende, mal }: Fremdriftsbar
         {formaterTall(overfort)} overført
         {ventende > 0 && ` · ${formaterTall(ventende)} venter`}
       </p>
+      {ventende > 0 && (
+        <p className="fremdriftsbar__trumf-kroner" aria-hidden="true">
+          {formaterTrumfKroner(ventendeKronerOre)} Trumf-kroner venter på overføring
+        </p>
+      )}
     </div>
   );
 }

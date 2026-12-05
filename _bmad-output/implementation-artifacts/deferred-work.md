@@ -105,3 +105,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-6-rette-og-slette-et-kjop.md`
   summary: Ingen automatisert test dekker `rediger-kjop-form.tsx`s faktiske klikk-/navigasjonsoppførsel (f.eks. at `router.push('/kjop')` + `router.refresh()` faktisk kalles ved vellykket lagring/sletting) eller `Bekreftelsesark`s faktiske Avbryt/Slett-klikk — bare serverhandlingene og statisk markup er testet.
   evidence: Bekreftet at hele prosjektet mangler `@testing-library/react`/jsdom (samme grense som Story 1.2/1.7/1.8s allerede utsatte oppføringer om komponenttest-infrastruktur) — ikke noe som skal løses i én historie. Manuell nettleser-verifisering er fallbacken. Funnet av verification-gap-reviewer.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-2-fremdriftsbar-pa-hjem.md`
+  summary: Enhver ny/endret rad i `SATS_SEED` (som den nye `TRUMF_OVERFORINGSGRENSE`-raden) krever at `npx prisma db seed` kjøres på nytt i et allerede provisjonert miljø — appen seeder ikke automatisk ved oppstart. Fram til det er gjort, slår `hentAktivSats` feil og Hjem faller tilbake til 0/0 for Trumf-delen, stille.
+  evidence: Reelt, men ingen miljø utenom lokal utvikling finnes ennå — Epic 5 ("publisering på Vercel") er fortsatt backlog. Bør tas med som et sjekkpunkt når publiseringshistorien bygges. Funnet av blind-hunter.

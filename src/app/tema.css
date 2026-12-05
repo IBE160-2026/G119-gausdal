@@ -537,6 +537,89 @@ h1 {
   color: var(--farge-on-accent);
 }
 
+/* Story 4.2: Før kjøp-skjermens anbefalingskort, se
+   src/app/components/anbefalingskort.tsx — samme kort-/rad-oppskrift som
+   .poengfordeling (surface-raised, rounded/md, spacing/4), utvidet med en
+   header-rad (kortnavn + "Anbefalt"-merkelapp). Det anbefalte kortet får
+   accent-soft bakgrunn og aksentkant (DESIGN.md: «Det anbefalte kortet har
+   accent-soft bakgrunn, aksentkant og teksten «Anbefalt»») — FØRSTE bruk av
+   --farge-accent-soft i appen. */
+.anbefalingskort {
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-4);
+  background-color: var(--farge-surface-raised);
+  border-radius: var(--rounded-md);
+}
+
+.anbefalingskort--anbefalt {
+  background-color: var(--farge-accent-soft);
+  border: 1px solid var(--farge-accent);
+}
+
+.anbefalingskort__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--spacing-3);
+  margin: 0 0 var(--spacing-3);
+}
+
+.anbefalingskort__tittel {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
+}
+
+.anbefalingskort__merkelapp {
+  flex-shrink: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-meta);
+  color: var(--farge-accent);
+}
+
+.anbefalingskort__rad {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-1) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.anbefalingskort__forklaring {
+  margin: var(--spacing-1) 0 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-meta);
+  line-height: var(--line-height-meta);
+  color: var(--farge-ink-secondary);
+}
+
+.anbefalingskort__sum {
+  margin: var(--spacing-3) 0 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Story 4.2: Før kjøp-skjermens rolige oppsummering/tom-tilstand (UX-DR12/
+   UX-DR13), se src/app/(app)/for-kjop/for-kjop-form.tsx. Samme sekundær-
+   tekst-stil som .tempolinje/.kjop-tom-tilstand p — ingen alarmfarge, ingen
+   feilmelding-styling. */
+.for-kjop-oppsummering {
+  margin: var(--spacing-3) 0 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-meta);
+  line-height: var(--line-height-meta);
+  color: var(--farge-ink-secondary);
+}
+
 /* Story 2.6: Bekreftelsesark, se src/app/components/bekreftelsesark.tsx —
    DESIGN.mds "bunnark" for sletting, forenklet til en enkel INNEBYGD
    bekreftelsesblokk (samme kort-oppskrift som .malkort/.poengfordeling:

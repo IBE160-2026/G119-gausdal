@@ -117,3 +117,41 @@ Landet i 2 commits på `claude/eager-carson-eldvjj`: a02bfeb (koden + tester), 9
 - Ikke pushet til GitHub ennå.
 
 Speiles i `issues.md`.
+
+## 2026-12-05 kl. 22:30 — Anneli Gausdal
+
+### Oppgave
+Anneli testet videre og spurte om de 93,30 Trumf-kronene var en del av de 1259
+poengene (ja — poengene er regnet FRA Trumf-kronene, ikke et tillegg), og påpekte at
+forrige økts separate "X Trumf-kroner venter på overføring"-setning kunne misforstås
+som nettopp et sånt tillegg. Hun ba også om at Kjøp-fanens rader deler opp poengsummen
+i kort- og Trumf-andel i stedet for bare én samlet sum.
+
+### Plan
+To små, avgrensede endringer (spec `spec-kjopsrad-poeng-fordeling.md`, implementert
+direkte uten egen review-runde):
+- `Fremdriftsbar`: flyttet Trumf-kroner-parentesen til å stå RETT ETTER poeng-tallet
+  den forklarer ("{ventende} poeng ({Trumf-kroner} Trumf-kroner) venter på
+  overføring"), i stedet for en egen, etterfølgende setning. Fjernet den nå overflødige
+  `.fremdriftsbar__trumf-kroner`-linjen/klassen.
+- `Kjopsrad`: byttet fra en ferdig-summert `poengSum`/`visCa`-props-par til
+  `kortPoeng`/`trumfPoeng` hver for seg — komponenten regner selv summen (hovedlinjen,
+  uendret) og en ny fordelingslinje under ("{kort} poeng kort + ca. {trumf} poeng
+  Trumf"), alltid vist selv ved 0 Trumf-poeng. Begge kallere (`(app)/kjop/page.tsx`,
+  `registrer-kjop/page.tsx`) oppdatert.
+
+### Resultat
+`npm run lint`/`tsc --noEmit` 0 feil, `npm test` 240/240 grønt (opp fra 238, 2 nye).
+Egen Docker-verifisering mot ekte Postgres: bekreftet i nettleseren at Hjem nå viser
+"1 259 poeng (93,30 Trumf-kroner) venter på overføring" som én sammenhengende setning,
+og at Kjøp-fanen viser "X poeng kort"/"Y poeng Trumf" på alle 10 eksisterende
+kjøpsrader på testkontoen.
+
+Landet i 2 commits på `claude/eager-carson-eldvjj`: f87f5dc (koden + tester), 0b5c824
+(spec).
+
+### Åpne punkter
+- Ingen nye.
+- Ikke pushet til GitHub ennå.
+
+Speiles i `issues.md`.

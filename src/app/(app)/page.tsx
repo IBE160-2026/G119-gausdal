@@ -2,12 +2,16 @@ import Link from 'next/link';
 import { krevSesjon } from '../krev-sesjon';
 import { db } from '../db';
 import { formaterDato, formaterTall } from '../norsk-format';
-import { nermesteFlyPremiumNiva } from '../../domain/fly-premium';
-import { harOpptjentCompanionTicket, nermesteCompanionTicketGrense } from '../../domain/companion-ticket';
+import { flyPremiumBand, nermesteFlyPremiumNiva } from '../../domain/fly-premium';
+import {
+  companionTicketBand,
+  harOpptjentCompanionTicket,
+  nermesteCompanionTicketGrense,
+} from '../../domain/companion-ticket';
 import { beregnOverfortOgVentendeTrumfPoeng } from '../../domain/trumf';
 import { hentAktivSats } from '../registrer-kjop/sats';
 import Hovedtallkort from '../components/hovedtallkort';
-import Malkort from '../components/malkort';
+import Malkort, { type MalkortFremgang } from '../components/malkort';
 import Velkomstboble from '../components/velkomstboble';
 
 const AMEX_ELITE_KODE = 'amex-elite';
@@ -109,6 +113,10 @@ export default async function HjemSide() {
   const visFlyPremium = brukerProfil.harFlyPremium && harMastercardPremium;
 
   let flyPremiumStatus = '';
+  // Annelis forslag 2026-12-06: progresjonsbar som viser nåværende nivå og
+  // fremgang mot neste -- ulikt Companion Ticket, alltid satt når
+  // visFlyPremium er sann (nivå 1 er "0+", alltid oppnådd fra start).
+  let flyPremiumFremgang: MalkortFremgang | undefined;
   if (visFlyPremium) {
     // Boundaries: hvis harFlyPremium er sann men bonuspoengSiste12Mnd
     // uventet er null (skal ikke skje, Story 1.5 krever verdien når
@@ -118,13 +126,29 @@ export default async function HjemSide() {
     const flyPremiumPoengTotal =
       (brukerProfil.bonuspoengSiste12Mnd ?? 0) + (mastercardKortpoengSum._sum.poeng ?? 0);
     const { niva, gjenstaende } = nermesteFlyPremiumNiva(flyPremiumPoengTotal);
+    const { naverendeNiva, bandStart, bandSlutt } = flyPremiumBand(flyPremiumPoengTotal);
     flyPremiumStatus =
       gjenstaende > 0
-        ? `${formaterTall(gjenstaende)} poeng igjen til ${formaterTall(niva)}.`
-        : `Du har nådd ${formaterTall(niva)} poeng.`;
+        ? `Nivå ${naverendeNiva}. ${formaterTall(gjenstaende)} poeng igjen til ${formaterTall(niva)}.`
+        : `Nivå ${naverendeNiva}. Du har nådd ${formaterTall(niva)} poeng.`;
+
+    const erMaksNiva = bandStart === bandSlutt;
+    flyPremiumFremgang = {
+      prosent: erMaksNiva
+        ? 100
+        : Math.min(100, Math.max(0, ((flyPremiumPoengTotal - bandStart) / (bandSlutt - bandStart)) * 100)),
+      skjermleserTekst: erMaksNiva
+        ? `Nivå ${naverendeNiva} nådd`
+        : `Nivå ${naverendeNiva}: ${formaterTall(flyPremiumPoengTotal)} av ${formaterTall(bandSlutt)} poeng`,
+    };
   }
 
   let companionTicketStatus = '';
+  // Annelis forslag 2026-12-06: progresjonsbar mot NESTE billett -- bare
+  // satt når den første billetten faktisk er opptjent (se
+  // harOpptjentCompanionTicket under), siden "fremgang" ikke gir mening
+  // før da (vises i stedet som "Ingen Companion Ticket opptjent.").
+  let companionTicketFremgang: MalkortFremgang | undefined;
   if (visCompanionTicket) {
     // Annelis forslag 2026-12-06 (FR-19): forbruket spores nå faktisk, i
     // stedet for en fast "Spores."-tekst. Startverdi + SUM(belopOre) fra
@@ -153,6 +177,20 @@ export default async function HjemSide() {
         gjenstaendeOre > 0
           ? `${forbrukKr} kr brukt på Amex. ${formaterTall(Math.floor(gjenstaendeOre / 100))} kr igjen til ${grenseKr} kr. ${utlopsdatoTekst}`
           : `Du har nådd ${grenseKr} kr brukt på Amex. ${utlopsdatoTekst}`;
+
+      const { bandStartOre, bandSluttOre } = companionTicketBand(amexForbrukTotalOre);
+      const erMaksBand = bandStartOre === bandSluttOre;
+      companionTicketFremgang = {
+        prosent: erMaksBand
+          ? 100
+          : Math.min(
+              100,
+              Math.max(0, ((amexForbrukTotalOre - bandStartOre) / (bandSluttOre - bandStartOre)) * 100),
+            ),
+        skjermleserTekst: erMaksBand
+          ? `${grenseKr} kr nådd`
+          : `${forbrukKr} av ${formaterTall(Math.floor(bandSluttOre / 100))} kr brukt på Amex`,
+      };
     }
   }
 
@@ -181,9 +219,17 @@ export default async function HjemSide() {
           status={`${formaterTall(poengNa)} av ${formaterTall(poengmal)} poeng.`}
         />
 
-        {visCompanionTicket && <Malkort tittel="Companion Ticket" status={companionTicketStatus} />}
+        {visCompanionTicket && (
+          <Malkort
+            tittel="Companion Ticket"
+            status={companionTicketStatus}
+            fremgang={companionTicketFremgang}
+          />
+        )}
 
-        {visFlyPremium && <Malkort tittel="Fly Premium" status={flyPremiumStatus} />}
+        {visFlyPremium && (
+          <Malkort tittel="Fly Premium" status={flyPremiumStatus} fremgang={flyPremiumFremgang} />
+        )}
       </div>
     </main>
   );

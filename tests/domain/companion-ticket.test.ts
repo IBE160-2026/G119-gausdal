@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { harOpptjentCompanionTicket, nermesteCompanionTicketGrense } from '../../src/domain/companion-ticket';
+import {
+  companionTicketBand,
+  harOpptjentCompanionTicket,
+  nermesteCompanionTicketGrense,
+} from '../../src/domain/companion-ticket';
 
 // FR-19 / AD-2: ren funksjon, ingen database/nettverk — samme mønster som
 // tests/domain/fly-premium.test.ts.
@@ -39,5 +43,23 @@ describe('harOpptjentCompanionTicket (FR-19)', () => {
 
   it('over 150 000 kr har opptjent billetten', () => {
     expect(harOpptjentCompanionTicket(300_000_00)).toBe(true);
+  });
+});
+
+describe('companionTicketBand (FR-19)', () => {
+  it('rett etter første billett gir båndet 150 000->300 000 kr', () => {
+    expect(companionTicketBand(150_000_00)).toEqual({ bandStartOre: 150_000_00, bandSluttOre: 300_000_00 });
+  });
+
+  it('midt mellom de to grensene gir samme bånd 150 000->300 000 kr', () => {
+    expect(companionTicketBand(200_000_00)).toEqual({ bandStartOre: 150_000_00, bandSluttOre: 300_000_00 });
+  });
+
+  it('nøyaktig på den høyeste grensen gir et fullt bånd (start === slutt)', () => {
+    expect(companionTicketBand(300_000_00)).toEqual({ bandStartOre: 300_000_00, bandSluttOre: 300_000_00 });
+  });
+
+  it('over den høyeste grensen gir fortsatt et fullt bånd', () => {
+    expect(companionTicketBand(350_000_00)).toEqual({ bandStartOre: 300_000_00, bandSluttOre: 300_000_00 });
   });
 });

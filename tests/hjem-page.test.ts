@@ -304,6 +304,29 @@ describe('HjemSide (Story 2.4, AR-6)', () => {
 
     expect(html).toContain('Ingen Companion Ticket opptjent.');
     expect(html).not.toContain('kr igjen til');
+    // Annelis forslag 2026-12-06: ingen progresjonsbar før billetten faktisk
+    // er opptjent -- "en bar som viser progresjon til neste companion
+    // ticket HVIS man allerede har en".
+    expect(html).not.toContain('malkort__fremdriftsbar');
+  });
+
+  // Annelis forslag 2026-12-06: "en bar som viser progresjon til neste
+  // companion ticket hvis man allerede har en" -- progresjonsbaren vises
+  // bare etter at den første billetten er opptjent, mot neste grense.
+  it('Companion Ticket: viser progresjonsbar mot neste grense når billetten er opptjent', async () => {
+    findUniqueBrukerProfilMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harCompanionTicket: true,
+      amexForbrukOre: 225_000_00, // halvveis mellom 150 000 og 300 000 kr
+    });
+    findManyBrukerKortMock.mockResolvedValueOnce([{ kort: { kode: 'amex-elite' } }]);
+    kjopAggregateMock.mockResolvedValueOnce({ _sum: { belopOre: 0 } });
+
+    const html = renderToStaticMarkup(await HjemSide());
+
+    expect(html).toContain('class="malkort__fremdriftsbar"');
+    expect(html).toContain('aria-label="225 000 av 300 000 kr brukt på Amex"');
+    expect(html).toContain('width:50%');
   });
 
   // Annelis forslag 2026-12-06 (FR-19): utløpsdatoen settes på Meg
@@ -371,6 +394,48 @@ describe('HjemSide (Story 2.4, AR-6)', () => {
     const html = renderToStaticMarkup(await HjemSide());
 
     // 50 000 + 30 000 = 80 000 -- nærmeste nivå er 125 000, 45 000 gjenstår.
-    expect(html).toContain('45 000 poeng igjen til 125 000.');
+    expect(html).toContain('Nivå 2. 45 000 poeng igjen til 125 000.');
+  });
+
+  // Annelis forslag 2026-12-06: "en bar som viser progresjon til neste nivå
+  // på flypremium og nåværende nivå" -- ulikt Companion Ticket vises denne
+  // alltid når visFlyPremium er sann (nivå 1 er "0+", alltid oppnådd).
+  it('Fly Premium: viser nåværende nivå og progresjonsbar mot neste nivå', async () => {
+    findUniqueBrukerProfilMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harFlyPremium: true,
+      bonuspoengSiste12Mnd: 100000, // midt i nivå 2 (75 000->125 000)
+    });
+    findManyBrukerKortMock.mockResolvedValueOnce([{ kort: { kode: 'mastercard-premium' } }]);
+    aggregateMock
+      .mockResolvedValueOnce({ _sum: { poeng: 0 } })
+      .mockResolvedValueOnce({ _sum: { trumfKronerOre: 0 } })
+      .mockResolvedValueOnce({ _sum: { poeng: 0 } });
+
+    const html = renderToStaticMarkup(await HjemSide());
+
+    expect(html).toContain('Nivå 2.');
+    expect(html).toContain('class="malkort__fremdriftsbar"');
+    expect(html).toContain('aria-label="Nivå 2: 100 000 av 125 000 poeng"');
+    expect(html).toContain('width:50%');
+  });
+
+  it('Fly Premium: på høyeste nivå viser en full progresjonsbar', async () => {
+    findUniqueBrukerProfilMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harFlyPremium: true,
+      bonuspoengSiste12Mnd: 250000,
+    });
+    findManyBrukerKortMock.mockResolvedValueOnce([{ kort: { kode: 'mastercard-premium' } }]);
+    aggregateMock
+      .mockResolvedValueOnce({ _sum: { poeng: 0 } })
+      .mockResolvedValueOnce({ _sum: { trumfKronerOre: 0 } })
+      .mockResolvedValueOnce({ _sum: { poeng: 0 } });
+
+    const html = renderToStaticMarkup(await HjemSide());
+
+    expect(html).toContain('Nivå 4.');
+    expect(html).toContain('aria-label="Nivå 4 nådd"');
+    expect(html).toContain('width:100%');
   });
 });

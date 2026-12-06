@@ -39,3 +39,21 @@ export function nermesteCompanionTicketGrense(amexForbrukOre: number): Companion
 export function harOpptjentCompanionTicket(amexForbrukOre: number): boolean {
   return amexForbrukOre >= COMPANION_TICKET_GRENSER_ORE[0];
 }
+
+export type CompanionTicketBand = {
+  bandStartOre: number;
+  bandSluttOre: number;
+};
+
+// Annelis forslag 2026-12-06: progresjonsbar for Hjem -- viser fremgang mot
+// NESTE billett, og brukes bare etter at den første (150 000 kr) er nådd
+// (se harOpptjentCompanionTicket). Siden det bare finnes to grenser, er
+// "båndet" alltid 150 000->300 000 kr etter første billett; over 300 000 kr
+// er båndet "fullt" (bandStart === bandSlutt gir 100 % i komponenten).
+export function companionTicketBand(amexForbrukOre: number): CompanionTicketBand {
+  if (amexForbrukOre < COMPANION_TICKET_GRENSER_ORE[1]) {
+    return { bandStartOre: COMPANION_TICKET_GRENSER_ORE[0], bandSluttOre: COMPANION_TICKET_GRENSER_ORE[1] };
+  }
+
+  return { bandStartOre: COMPANION_TICKET_GRENSER_ORE[1], bandSluttOre: COMPANION_TICKET_GRENSER_ORE[1] };
+}

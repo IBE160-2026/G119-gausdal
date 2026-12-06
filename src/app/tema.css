@@ -383,6 +383,30 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Annelis forslag 2026-12-06: ett-segments progresjonsbar for Companion
+   Ticket/Fly Premium-kortene, se src/app/components/malkort.tsx. Samme
+   spor-/høyde-/rundings-oppskrift som .fremdriftsbar__spor, men bare ett
+   fylt segment (accent) -- disse kortene har ingen "ventende"-del. */
+.malkort__fremdriftsbar {
+  margin-top: var(--spacing-2);
+  width: 100%;
+  height: 12px;
+  background-color: var(--farge-border-hairline);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+}
+
+.malkort__fremdriftsbar-fylt {
+  height: 100%;
+  background-color: var(--farge-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .malkort__fremdriftsbar-fylt {
+    transition: width 0.3s ease-out;
+  }
+}
+
 /* Story 2.4: Poengfordelingen, se src/app/components/poengfordeling.tsx.
    DESIGN.mds "Stablingsrad" — kort-oppskrift (surface-raised, rounded/md,
    spacing/4) med en rad per kilde og summen nederst i title-vekt. */

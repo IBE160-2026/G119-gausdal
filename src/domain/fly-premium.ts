@@ -29,3 +29,39 @@ export function nermesteFlyPremiumNiva(poengSiste12Mnd: number): FlyPremiumNiva 
   const hoyesteNiva = FLY_PREMIUM_NIVAER[FLY_PREMIUM_NIVAER.length - 1];
   return { niva: hoyesteNiva, gjenstaende: 0 };
 }
+
+// Nivå 1-4s STARTpunkter (nivå 1 er "0+", alltid oppnådd) -- til forskjell
+// fra FLY_PREMIUM_NIVAER (som bare lister nivå 2-4s grenser, brukt av
+// nermesteFlyPremiumNiva over). Brukt av flyPremiumBand under, som (ulikt
+// nermesteFlyPremiumNiva) trenger GULVET for nåværende nivå også, ikke bare
+// "nærmeste over", for å tegne en progresjonsbar for selve nivået brukeren
+// faktisk står i.
+const FLY_PREMIUM_NIVA_START = [0, ...FLY_PREMIUM_NIVAER] as const;
+
+export type FlyPremiumBand = {
+  // 1-4.
+  naverendeNiva: number;
+  bandStart: number;
+  // Lik bandStart hvis naverendeNiva er nivå 4 (maks, ingen neste nivå).
+  bandSlutt: number;
+};
+
+// Annelis forslag 2026-12-06: progresjonsbar for Hjem -- viser nåværende
+// nivå og fremgang mot neste, ulikt nermesteFlyPremiumNiva (som bare finner
+// NESTE nivå, uten gulvet for nåværende).
+export function flyPremiumBand(poengSiste12Mnd: number): FlyPremiumBand {
+  for (let i = FLY_PREMIUM_NIVA_START.length - 1; i >= 0; i -= 1) {
+    if (poengSiste12Mnd >= FLY_PREMIUM_NIVA_START[i]) {
+      const erMaksNiva = i === FLY_PREMIUM_NIVA_START.length - 1;
+      return {
+        naverendeNiva: i + 1,
+        bandStart: FLY_PREMIUM_NIVA_START[i],
+        bandSlutt: erMaksNiva ? FLY_PREMIUM_NIVA_START[i] : FLY_PREMIUM_NIVA_START[i + 1],
+      };
+    }
+  }
+
+  // Uoppnåelig: FLY_PREMIUM_NIVA_START[0] er 0, og poengSiste12Mnd er alltid
+  // >= 0 -- løkken over treffer alltid minst i = 0.
+  return { naverendeNiva: 1, bandStart: 0, bandSlutt: FLY_PREMIUM_NIVA_START[1] };
+}

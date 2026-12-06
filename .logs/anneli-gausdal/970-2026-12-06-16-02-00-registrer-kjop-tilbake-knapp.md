@@ -29,3 +29,34 @@ f37afec (spec til `done`).
 - Ikke pushet til GitHub ennå.
 
 Speiles i `issues.md`.
+
+## 2026-12-06 kl. 16:08 — Anneli Gausdal
+
+### Oppgave
+Oppfølging: "vil at det skal være en mindre knapp. eventuelt å slette knappen helt,
+og legge til en meny-linje nederst under lagre." Valgte den første, klarere
+preferansen (mindre knapp) -- ikke alternativet (fjern helt + egen bunnmeny under
+Lagre-knappen), som er en større, tvetydig layoutendring (to faste bunn-elementer
+stablet) som ikke var entydig bedt om.
+
+### Plan
+Se `_bmad-output/implementation-artifacts/spec-registrer-kjop-tilbake-lenke-mindre.md`.
+Ny, lett `.lenke-tilbake`-klasse (ingen bakgrunn/kant, meta-font) i stedet for
+`.knapp-sekundaer`. `--spacing-tap-min` beholdt som `min-height` (padding, ikke
+synlig boks) for WCAG-trykkflatekravet.
+
+### Resultat
+`npm run lint`/`tsc --noEmit` 0 feil, `npm test` 281/281 (ingen testendring
+nødvendig). Docker-verifisering: bekreftet HTML viser `class="lenke-tilbake"` og at
+kompilert CSS faktisk inneholder regelen.
+
+**Landet i 2 commits** på `claude/eager-carson-eldvjj`: 4b79335 (koden),
+c0f057d (spec til `done`).
+
+### Åpne punkter
+- Anneli bør selv bekrefte i en ekte nettleser at lenken nå ser tilstrekkelig liten
+  ut, eller om hun fortsatt vil ha det andre alternativet (fjern helt + bunnmeny
+  under Lagre-knappen) i stedet.
+- Ikke pushet til GitHub ennå.
+
+Speiles i `issues.md`.

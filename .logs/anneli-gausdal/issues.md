@@ -1,6 +1,6 @@
 # Åpne punkter
 
-- [ ] 2026-12-06 [registrer-kjop-tilbake-knapp](970-2026-12-06-16-02-00-registrer-kjop-tilbake-knapp.md) — Anneli: bekreft i en ekte nettleser at "Tilbake til Hjem"-knappen på /registrer-kjop ser riktig ut og faktisk tar henne tilbake til Hjem
+- [ ] 2026-12-06 [registrer-kjop-tilbake-knapp](970-2026-12-06-16-02-00-registrer-kjop-tilbake-knapp.md) — Anneli: bekreft i en ekte nettleser at "Tilbake til Hjem"-lenken på /registrer-kjop nå ser tilstrekkelig liten ut, eller om hun fortsatt vil ha det andre alternativet (fjern helt + bunnmeny under Lagre-knappen) i stedet
 
 - [x] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — manuell nettleser-verifisering (docker compose + to testbrukere) av Story 2.5 (sortering, "ca."-regel, tom tilstand, 5-nyeste-grense, bruker A/B-filtrering) (løst 2026-12-04: orkestrator kjørte selv en Docker-runde med 3 testbrukere, alle 7 I/O-matrise-rader bekreftet)
 - [x] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — sette spec-2-5s status til "done" og krysse av tasks/acceptance etter Annelis egen nettleser-bekreftelse (løst 2026-12-04: tasks krysset av og spec satt til `done` av orkestrator etter egen verifisering; `sprint-status.yaml` holdes på `review` til Anneli selv har bekreftet i nettleser)

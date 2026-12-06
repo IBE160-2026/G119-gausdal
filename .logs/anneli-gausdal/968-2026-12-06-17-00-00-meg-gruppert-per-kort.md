@@ -42,3 +42,37 @@ riktig ny verdi i databasen, tilbakestilte verdien til sin opprinnelige etterpå
 - Ikke pushet til GitHub ennå.
 
 Speiles i `issues.md`.
+
+## 2026-12-06 kl. 17:05 — Anneli Gausdal
+
+### Oppgave
+Fortsettelse: "lagre-knappen til å lage bonuspoengene på mastercard premium ser ut
+som den ikke eksisterer siden samme knapp brukes til trumf." Mastercard
+Premium-poengfeltet lå fortsatt i et `<fieldset>` inni `SaldoForm` fra forrige
+endring, og delte dermed knapp med Trumf-kroner/Bonuspoeng i dag — ulikt American
+Express-seksjonen, som allerede hadde fått sin egen, tydelige knapp.
+
+### Plan
+Se `_bmad-output/implementation-artifacts/spec-meg-mastercard-poeng-egen-knapp.md`.
+Samme utskillingsmønster som Amex-forbruket fikk: ny, selvstendig
+`MastercardPoengForm` + `lagreMastercardPoeng`-handling, egen "Mastercard
+Premium"-seksjon med egen "Lagre"-knapp, samme `harFlyPremium`-betingelse som før.
+
+### Resultat
+`npm run lint`/`tsc --noEmit` 0 feil, `npm test` 291/291 (opp fra 287, 4 nye).
+
+Docker-verifisering mot EKTE data på `petter@eksempel.test`s konto: bekreftet HTML
+viser `<h2>Mastercard Premium</h2>` som egen seksjon mellom "Oppdater saldoer" og
+"American Express". Fant `lagreMastercardPoeng`s server-action-ID i manifestet,
+kalte den direkte — ga `{"ok":true}` og riktig ny verdi i databasen, tilbakestilte
+verdien til `0` (plassholderen fra tidligere samme dag) etterpå.
+
+**Landet i 2 commits** på `claude/eager-carson-eldvjj`: 885a4af (koden + tester),
+3dde720 (spec til `done`).
+
+### Åpne punkter
+- Anneli bør selv bekrefte i en ekte nettleser at Mastercard Premium-seksjonen nå
+  har en tydelig egen "Lagre"-knapp som fungerer som forventet.
+- Ikke pushet til GitHub ennå.
+
+Speiles i `issues.md`.

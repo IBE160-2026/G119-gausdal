@@ -12,6 +12,7 @@
 - [ ] 2026-12-05 [for-kjop-skjermen](979-2026-12-05-21-47-00-for-kjop-skjermen.md) — `Poengfordeling`/Story 2.4 gater ikke Trumf-poeng på `trumfKoblet`, ulikt Story 4.2 — kan vise to forskjellige Trumf-tall for samme kjøp (Før-kjøp vs. rett etter registrering), ført i `deferred-work.md`
 - [ ] 2026-12-05 [fremdriftsbar-pa-hjem](981-2026-12-05-10-46-00-fremdriftsbar-pa-hjem.md) — `petter@eksempel.test`s `trumfKronerOre`-startverdi ble satt til 25 000 øre under verifisering av Trumf-kroner-tillegget — juster selv i `/oppsett/mal` hvis du hadde en annen testverdi
 - [ ] 2026-12-06 [hjem-velkomstboble](972-2026-12-06-13-20-00-hjem-velkomstboble.md) — Anneli: bekreft i en ekte nettleser at velkomstbobla vises ved første besøk på Hjem, at "Lukk" fjerner den, og at den ikke kommer tilbake ved siden-oppfriskning i samme nettleser
+- [ ] 2026-12-06 [companion-ticket-og-fly-premium-sporing](971-2026-12-06-13-40-00-companion-ticket-og-fly-premium-sporing.md) — Anneli: bekreft i en ekte nettleser at Companion Ticket/Fly Premium-kortene på Hjem viser riktig fremgang og oppdaterer seg når nye kjøp registreres
 
 - [x] 2026-11-17 [verktoysjekk-og-python](999-2026-11-17-13-03-22-verktoysjekk-og-python.md) — legg `~/.local/bin` på PATH (`uv python update-shell`) så `python3.14` virker i terminalen (løst 2026-11-17)
 

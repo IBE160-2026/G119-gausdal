@@ -7,6 +7,7 @@ import { beregnOverfortOgVentendeTrumfPoeng } from '../../domain/trumf';
 import { hentAktivSats } from '../registrer-kjop/sats';
 import Hovedtallkort from '../components/hovedtallkort';
 import Malkort from '../components/malkort';
+import Velkomstboble from '../components/velkomstboble';
 
 const AMEX_ELITE_KODE = 'amex-elite';
 const MASTERCARD_PREMIUM_KODE = 'mastercard-premium';
@@ -102,6 +103,8 @@ export default async function HjemSide() {
   return (
     <main>
       <h1>Hjem</h1>
+
+      <Velkomstboble />
 
       <Hovedtallkort
         poengNa={poengNa}

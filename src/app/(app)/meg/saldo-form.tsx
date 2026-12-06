@@ -5,16 +5,16 @@ import { useRouter } from 'next/navigation';
 import { lagreMal, type LagreMalFeil } from '../../oppsett/mal/handlinger';
 
 type SaldoFormProps = {
-  // Sendes uendret til lagreMal() sammen med de to redigerte feltene under
-  // (Boundaries: samme validering/Companion Ticket/Fly Premium-revalidering
-  // som /oppsett/mal, ikke en ny, parallell valideringssti). amexForbrukOre
-  // og bonuspoengSiste12Mnd er IKKE lenger redigerbare her (Annelis forslag
-  // 2026-12-06: flyttet til egne AmexForbrukForm/MastercardPoengForm under
-  // hver sin kort-seksjon, med egne Lagre-knapper -- en delt knapp med
-  // Trumf-kroner/Bonuspoeng i dag gjorde det uklart om feltet faktisk ble
-  // lagret) -- men lagreMal() krever fortsatt begge verdiene i hvert kall,
-  // så de sendes uendret videre, akkurat som poengmal/harCompanionTicket/
-  // harFlyPremium allerede gjør.
+  // Sendes uendret til lagreMal() sammen med Bonuspoeng i dag, det eneste
+  // redigerte feltet igjen her (Boundaries: samme validering/Companion
+  // Ticket/Fly Premium-revalidering som /oppsett/mal, ikke en ny, parallell
+  // valideringssti). amexForbrukOre, bonuspoengSiste12Mnd og trumfKronerOre
+  // er IKKE lenger redigerbare her (Annelis forslag 2026-12-06: flyttet til
+  // egne AmexForbrukForm/MastercardPoengForm/TrumfKronerForm under hver sin
+  // seksjon, med egne Lagre-knapper -- en delt knapp gjorde det uklart om
+  // feltet faktisk ble lagret) -- men lagreMal() krever fortsatt alle tre
+  // verdiene i hvert kall, så de sendes uendret videre, akkurat som
+  // poengmal/harCompanionTicket/harFlyPremium allerede gjør.
   poengmal: number;
   harCompanionTicket: boolean;
   harFlyPremium: boolean;
@@ -26,8 +26,8 @@ type SaldoFormProps = {
 
 // Samme norsk tallformat ved forhåndsutfylling som mal-form.tsx (DESIGN.md:
 // komma som desimal) — motsatt retning av parserKronerTilOre i
-// ../../oppsett/tall.ts. Fortsatt i bruk for Trumf-kroner (amexForbrukOre
-// flyttet til amex-forbruk-form.tsx, som har sin egen kopi).
+// ../../oppsett/tall.ts. Brukes nå bare til å videresende amexForbrukOre
+// uendret (ikke redigert her lenger, se amex-forbruk-form.tsx).
 function oreTilKronerStreng(ore: number | null): string {
   if (ore === null) {
     return '';
@@ -52,10 +52,11 @@ function heltallStreng(verdi: number | null): string {
 // også henter ny BrukerProfil.updatedAt slik at Megs "sist oppdatert
 // [dato]"-tekst oppdateres.
 //
-// Annelis forslag 2026-12-06: Mastercard-poengene og Amex-forbruket er
-// flyttet UT til hver sin egen widget (MastercardPoengForm/AmexForbrukForm,
-// se (app)/meg/page.tsx) -- denne widgeten har nå bare de to feltene som
-// ikke er kort-spesifikke (Bonuspoeng i dag, Trumf-kroner).
+// Annelis forslag 2026-12-06: Mastercard-poengene, Amex-forbruket og
+// Trumf-kroner er flyttet UT til hver sin egen widget (MastercardPoengForm/
+// AmexForbrukForm/TrumfKronerForm, se (app)/meg/page.tsx) -- denne
+// widgeten har nå bare det ene feltet som ikke er kort-/mål-spesifikt
+// (Bonuspoeng i dag).
 export default function SaldoForm({
   poengmal,
   harCompanionTicket,
@@ -69,11 +70,8 @@ export default function SaldoForm({
   const bonuspoengIDagId = useId();
   const bonuspoengIDagHjelpId = useId();
   const bonuspoengIDagFeilId = useId();
-  const trumfKronerId = useId();
-  const trumfKronerFeilId = useId();
 
   const [bonuspoengIDagVerdi, setBonuspoengIDagVerdi] = useState(heltallStreng(bonuspoengIDag));
-  const [trumfKronerVerdi, setTrumfKronerVerdi] = useState(oreTilKronerStreng(trumfKronerOre));
   const [feil, setFeil] = useState<LagreMalFeil>({});
   const [venter, setVenter] = useState(false);
   const [lagret, setLagret] = useState(false);
@@ -98,7 +96,12 @@ export default function SaldoForm({
         // bruker over.
         bonuspoengSiste12Mnd: heltallStreng(bonuspoengSiste12Mnd),
         amexForbruk: oreTilKronerStreng(amexForbrukOre),
-        trumfKroner: trumfKronerVerdi,
+        // Annelis forslag 2026-12-06: sendes som TALL, ikke tekst -- den
+        // lagrede startverdien kan være negativ (se trumf-kroner-
+        // handlinger.ts), og parserKronerTilOre avviser minustegn med
+        // vilje for ekte brukerinput. lagreMal() hopper over parsing for
+        // number-varianten (se oppsett/mal/handlinger.ts).
+        trumfKroner: trumfKronerOre ?? 0,
       });
 
       if (!resultat.ok) {
@@ -144,26 +147,6 @@ export default function SaldoForm({
         {feil.bonuspoengIDag && (
           <p id={bonuspoengIDagFeilId} role="alert">
             {feil.bonuspoengIDag}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor={trumfKronerId}>Trumf-kroner siden siste overføring (kr)</label>
-        <input
-          id={trumfKronerId}
-          name="trumf-kroner"
-          type="text"
-          inputMode="decimal"
-          value={trumfKronerVerdi}
-          onChange={(event) => setTrumfKronerVerdi(event.target.value)}
-          disabled={venter}
-          aria-invalid={feil.trumfKronerOre ? true : undefined}
-          aria-describedby={feil.trumfKronerOre ? trumfKronerFeilId : undefined}
-        />
-        {feil.trumfKronerOre && (
-          <p id={trumfKronerFeilId} role="alert">
-            {feil.trumfKronerOre}
           </p>
         )}
       </div>

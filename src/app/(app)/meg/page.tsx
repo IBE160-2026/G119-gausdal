@@ -3,11 +3,14 @@ import { krevSesjon } from '../../krev-sesjon';
 import { db } from '../../db';
 import { formaterDato, formaterTall } from '../../norsk-format';
 import { harOpptjentCompanionTicket } from '../../../domain/companion-ticket';
+import { beregnOverfortOgVentendeTrumfPoeng, type OverfortOgVentendeTrumfPoeng } from '../../../domain/trumf';
+import { hentAktivSats } from '../../registrer-kjop/sats';
 import LoggUtKnapp from './logg-ut-knapp';
 import SaldoForm from './saldo-form';
 import ByttPassordForm from './bytt-passord-form';
 import AmexForbrukForm from './amex-forbruk-form';
 import MastercardPoengForm from './mastercard-poeng-form';
+import TrumfKronerForm from './trumf-kroner-form';
 import CompanionTicketForm from './companion-ticket-form';
 
 const AMEX_ELITE_KODE = 'amex-elite';
@@ -43,21 +46,33 @@ export default async function MegSide() {
   const sesjon = await krevSesjon();
   const brukerId = sesjon.user.id;
 
-  const [brukerProfil, brukerKort, amexForbrukSum] = await Promise.all([
-    db.brukerProfil.findUnique({ where: { brukerId } }),
-    db.brukerKort.findMany({
-      where: { brukerId },
-      include: { kort: true },
-      orderBy: { kort: { navn: 'asc' } },
-    }),
-    // Annelis forslag 2026-12-06 (FR-19): samme forbrukssum som Hjem
-    // ((app)/page.tsx) -- brukes til å avgjøre om utløpsdatoen faktisk kan
-    // redigeres (billetten må være opptjent, ikke bare "målt mot").
-    db.kjop.aggregate({
-      where: { brukerId, kort: { kode: AMEX_ELITE_KODE } },
-      _sum: { belopOre: true },
-    }),
-  ]);
+  const [brukerProfil, brukerKort, amexForbrukSum, trumfKronerSum, trumfTilEurobonusSats, overforingsgrenseSats] =
+    await Promise.all([
+      db.brukerProfil.findUnique({ where: { brukerId } }),
+      db.brukerKort.findMany({
+        where: { brukerId },
+        include: { kort: true },
+        orderBy: { kort: { navn: 'asc' } },
+      }),
+      // Annelis forslag 2026-12-06 (FR-19): samme forbrukssum som Hjem
+      // ((app)/page.tsx) -- brukes til å avgjøre om utløpsdatoen faktisk kan
+      // redigeres (billetten må være opptjent, ikke bare "målt mot").
+      db.kjop.aggregate({
+        where: { brukerId, kort: { kode: AMEX_ELITE_KODE } },
+        _sum: { belopOre: true },
+      }),
+      // Annelis forslag 2026-12-06: samme Trumf-kroner-sum/satser som Hjem
+      // ((app)/page.tsx) -- brukes til å vise FELTET for "siden siste
+      // overføring" som det samme, allerede riktige "ventende"-tallet
+      // Hjems fremdriftsbar viser (restbeløp under 200-kroners-grensen),
+      // ikke den rå, evig voksende startverdien isolert.
+      db.poengtransaksjon.aggregate({
+        where: { kilde: 'TRUMF', kjop: { brukerId } },
+        _sum: { trumfKronerOre: true },
+      }),
+      hentAktivSats('Trumf', 'TRUMF_TIL_EUROBONUS'),
+      hentAktivSats('Trumf', 'TRUMF_OVERFORINGSGRENSE'),
+    ]);
 
   // Skal ikke skje ((app)/layout.tsx redirecter til /oppsett eller
   // /oppsett/mal ellers, se spec-1-5/1-6) — defensivt fallback i stedet for
@@ -86,6 +101,28 @@ export default async function MegSide() {
   const amexForbrukTotalOre = (brukerProfil.amexForbrukOre ?? 0) + (amexForbrukSum._sum.belopOre ?? 0);
   const kanRedigereCompanionTicketUtlopsdato =
     visCompanionTicket && harOpptjentCompanionTicket(amexForbrukTotalOre);
+
+  // Annelis forslag 2026-12-06: "Trumf-kroner siden siste overføring" skal
+  // vise det SAMME tallet Hjems fremdriftsbar allerede viser riktig --
+  // restbeløpet under 200-kroners-grensen, ikke den rå startverdien. Kaller
+  // trumfKoblet=true direkte (ikke brukerProfil.trumfKoblet) -- feltet
+  // representerer Trumf-kjedens EGEN 200-kroners-syklus, uavhengig av om
+  // brukeren har valgt automatisk EuroBonus-overføring eller ikke (samme
+  // ubetingede synlighet feltet alltid har hatt, se SaldoForm historisk).
+  const trumfKronerOpptjentOre = (brukerProfil.trumfKronerOre ?? 0) + (trumfKronerSum._sum.trumfKronerOre ?? 0);
+  // Skal ikke skje (begge satsene er seedet, se prisma/seed.ts) — samme
+  // fail-gracefully-filosofi som (app)/page.tsx (Hjem) bruker for samme
+  // oppslag.
+  const trumfFremgang: OverfortOgVentendeTrumfPoeng =
+    trumfTilEurobonusSats && overforingsgrenseSats
+      ? beregnOverfortOgVentendeTrumfPoeng(
+          trumfKronerOpptjentOre,
+          overforingsgrenseSats.verdi.toNumber(),
+          trumfTilEurobonusSats.verdi.toNumber(),
+          true,
+        )
+      : { overfortPoeng: 0, ventendePoeng: 0, ventendeKronerOre: 0 };
+  const ventendeKronerOre = trumfFremgang.ventendeKronerOre;
 
   return (
     <main>
@@ -151,6 +188,16 @@ export default async function MegSide() {
         {kanRedigereCompanionTicketUtlopsdato && (
           <CompanionTicketForm utlopsdato={datoTilStreng(brukerProfil.companionTicketUtlopsdato)} />
         )}
+      </section>
+
+      {/* Annelis forslag 2026-12-06: egen seksjon med egen Lagre-knapp,
+          samme utskilling som Mastercard/American Express. Viser samme
+          "ventende" (restbeløp under 200-kroners-grensen) tall som Hjems
+          fremdriftsbar allerede regner ut riktig -- ikke den rå,
+          evig voksende startverdien isolert. */}
+      <section>
+        <h2>Trumf</h2>
+        <TrumfKronerForm trumfKronerOre={ventendeKronerOre} />
       </section>
 
       <LoggUtKnapp />

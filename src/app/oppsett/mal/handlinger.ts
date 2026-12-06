@@ -35,7 +35,15 @@ export type LagreMalInput = {
   bonuspoengSiste12Mnd: string;
   // Rå kroner-tekst (norsk format) — parses til øre med parserKronerTilOre.
   amexForbruk: string;
-  trumfKroner: string;
+  // Annelis forslag 2026-12-06: trumfKronerOre er ikke lenger redigerbart i
+  // SaldoForm (egen TrumfKronerForm/lagreTrumfKroner, se (app)/meg/
+  // trumf-kroner-handlinger.ts) -- SaldoForm sender nå det lagrede tallet
+  // DIREKTE (number), ikke en tekststreng, siden tallet kan være NEGATIVT
+  // (lagreTrumfKroner trekker opptjent historikk fra det innsendte
+  // "siden siste overføring"-beløpet -- se den filens kommentar) og
+  // parserKronerTilOre avviser minustegn med vilje for ekte brukerinput.
+  // mal-form.tsx (onboarding) sender fortsatt en streng, UENDRET validering.
+  trumfKroner: string | number;
 };
 
 const AMEX_ELITE_KODE = 'amex-elite';
@@ -73,9 +81,20 @@ export async function lagreMal(input: LagreMalInput): Promise<LagreMalResultat> 
     return { ok: false, feil: { amexForbrukOre: GYLDIG_BELOP_FEIL } };
   }
 
-  const trumfKronerOre = parserKronerTilOre(input.trumfKroner);
-  if (trumfKronerOre === null || trumfKronerOre < 0) {
-    return { ok: false, feil: { trumfKronerOre: GYLDIG_BELOP_FEIL } };
+  // Annelis forslag 2026-12-06: number-varianten er en klarert, intern
+  // verdi (SaldoForm videresender den lagrede, muligens negative
+  // startverdien uendret) -- hoppes rett over parserKronerTilOre/
+  // negativ-sjekken, som er ment for RÅ brukerinput (onboardingens egen
+  // streng-sti under er UENDRET).
+  let trumfKronerOre: number;
+  if (typeof input.trumfKroner === 'number') {
+    trumfKronerOre = input.trumfKroner;
+  } else {
+    const parsert = parserKronerTilOre(input.trumfKroner);
+    if (parsert === null || parsert < 0) {
+      return { ok: false, feil: { trumfKronerOre: GYLDIG_BELOP_FEIL } };
+    }
+    trumfKronerOre = parsert;
   }
 
   try {

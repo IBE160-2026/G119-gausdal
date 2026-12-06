@@ -8,24 +8,39 @@ import MegSide from '../src/app/(app)/meg/page';
 // direkte, ikke JSX), så den kalles direkte og resultatet rendres med
 // renderToStaticMarkup for å kunne lese av tekstinnholdet (ikke bare
 // sant/usant på selve elementet).
-const { findUniqueMock, findManyMock, kjopAggregateMock, krevSesjonMock } = vi.hoisted(() => ({
-  findUniqueMock: vi.fn(),
-  findManyMock: vi.fn(),
-  kjopAggregateMock: vi.fn(),
-  krevSesjonMock: vi.fn(),
-}));
+const { findUniqueMock, findManyMock, kjopAggregateMock, poengtransaksjonAggregateMock, krevSesjonMock, hentAktivSatsMock } =
+  vi.hoisted(() => ({
+    findUniqueMock: vi.fn(),
+    findManyMock: vi.fn(),
+    kjopAggregateMock: vi.fn(),
+    poengtransaksjonAggregateMock: vi.fn(),
+    krevSesjonMock: vi.fn(),
+    hentAktivSatsMock: vi.fn(),
+  }));
 
 vi.mock('../src/app/db', () => ({
   db: {
     brukerProfil: { findUnique: findUniqueMock },
     brukerKort: { findMany: findManyMock },
     kjop: { aggregate: kjopAggregateMock },
+    poengtransaksjon: { aggregate: poengtransaksjonAggregateMock },
   },
 }));
 
 vi.mock('../src/app/krev-sesjon', () => ({
   krevSesjon: krevSesjonMock,
 }));
+
+// Annelis forslag 2026-12-06: page.tsx slår nå opp de to Trumf-satsene via
+// den delte hentAktivSats() (registrer-kjop/sats.ts) for å regne ut det
+// samme "ventende"-tallet Hjems fremdriftsbar viser -- samme mocking-mønster
+// som tests/hjem-page.test.ts.
+vi.mock('../src/app/registrer-kjop/sats', () => ({
+  hentAktivSats: hentAktivSatsMock,
+}));
+
+const TRUMF_TIL_EUROBONUS_SATS = { verdi: { toNumber: () => 13.5 } };
+const TRUMF_OVERFORINGSGRENSE_SATS = { verdi: { toNumber: () => 20000 } };
 
 // LoggUtKnapp importerer authClient via '@/app/auth-client' (better-auth) —
 // aliaset '@/*' løses ikke av vitest.config.ts (ingen tsconfig-paths-
@@ -67,9 +82,17 @@ describe('MegSide (spec-1-7/1-8)', () => {
     findUniqueMock.mockReset();
     findManyMock.mockReset();
     kjopAggregateMock.mockReset();
+    poengtransaksjonAggregateMock.mockReset();
     krevSesjonMock.mockReset();
+    hentAktivSatsMock.mockReset();
     krevSesjonMock.mockResolvedValue({ user: { id: 'bruker-1', email: 'bruker1@eksempel.test' } });
     kjopAggregateMock.mockResolvedValue({ _sum: { belopOre: 0 } });
+    poengtransaksjonAggregateMock.mockResolvedValue({ _sum: { trumfKronerOre: 0 } });
+    hentAktivSatsMock.mockImplementation((_kilde: string, poengtype: string) =>
+      Promise.resolve(
+        poengtype === 'TRUMF_TIL_EUROBONUS' ? TRUMF_TIL_EUROBONUS_SATS : TRUMF_OVERFORINGSGRENSE_SATS,
+      ),
+    );
   });
 
   it('viser IKKE Companion Ticket/Fly Premium når flagget er satt men kortet ikke lenger finnes', async () => {
@@ -194,10 +217,25 @@ describe('MegSide (spec-1-7/1-8)', () => {
     expect(html).not.toContain('Mastercard Premium');
   });
 
-  // Regresjonsvern: SaldoForm skal IKKE lenger ha et eget Mastercard-felt
-  // (flyttet til sin egen seksjon over) eller Amex-felt (flyttet tidligere
-  // samme dag) -- bare Bonuspoeng i dag og Trumf-kroner er igjen der.
-  it('SaldoForms "Oppdater saldoer"-seksjon har ikke lenger egne Mastercard-/Amex-felt', async () => {
+  // Annelis forslag 2026-12-06: Trumf-kroner har nå, i likhet med Amex-
+  // forbruk/Mastercard-poeng, sin EGEN seksjon med egen Lagre-knapp
+  // (TrumfKronerForm) -- en delt knapp med Bonuspoeng i dag i SaldoForm
+  // gjorde det uklart om feltet faktisk ble lagret.
+  it('viser "Trumf"-seksjonen med egen Lagre-knapp og "ventende"-tallet fra fremdriftsbar-beregningen', async () => {
+    findUniqueMock.mockResolvedValueOnce(BRUKER_PROFIL_BASE);
+    findManyMock.mockResolvedValueOnce([]);
+    poengtransaksjonAggregateMock.mockResolvedValueOnce({ _sum: { trumfKronerOre: 0 } });
+
+    const html = renderToStaticMarkup(await MegSide());
+
+    expect(html).toContain('<h2>Trumf</h2>');
+    expect(html).toContain('Trumf-kroner siden siste overføring');
+  });
+
+  // Regresjonsvern: SaldoForm skal IKKE lenger ha et eget Mastercard-felt,
+  // Amex-felt eller Trumf-kroner-felt (alle flyttet til sin egen seksjon) --
+  // bare Bonuspoeng i dag er igjen der.
+  it('SaldoForms "Oppdater saldoer"-seksjon har ikke lenger egne Mastercard-/Amex-/Trumf-kroner-felt', async () => {
     findUniqueMock.mockResolvedValueOnce(BRUKER_PROFIL_BASE);
     findManyMock.mockResolvedValueOnce([]);
 
@@ -208,7 +246,7 @@ describe('MegSide (spec-1-7/1-8)', () => {
 
     expect(oppdaterSaldoerUtdrag).not.toContain('Poeng opptjent siste 12 måneder');
     expect(oppdaterSaldoerUtdrag).not.toContain('Amex-forbruk');
+    expect(oppdaterSaldoerUtdrag).not.toContain('Trumf-kroner siden siste overføring');
     expect(oppdaterSaldoerUtdrag).toContain('Bonuspoeng i dag');
-    expect(oppdaterSaldoerUtdrag).toContain('Trumf-kroner siden siste overføring');
   });
 });

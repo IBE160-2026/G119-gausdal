@@ -121,3 +121,42 @@ cd4b52c (spec til `done`).
 - Ikke pushet til GitHub ennå.
 
 Speiles i `issues.md`.
+
+## 2026-12-06 kl. 14:55 — Anneli Gausdal
+
+### Oppgave
+Fortsettelse: "det bør også vises en bar som viser progresjon på både companion
+ticket og flypremium. en bar som viser progresjon til neste companion ticket hvis
+man allerede har en. og en bar som viser progresjon til neste nivå på flypremium og
+nåværende nivå." Begge kortene viste til nå bare tekst, ingen visuell fremgang som
+Poengmålets `Fremdriftsbar`.
+
+### Plan
+Se `_bmad-output/implementation-artifacts/spec-companion-ticket-og-fly-premium-progresjonsbar.md`.
+Ny, valgfri `fremgang`-prop på `Malkort` (enkel ett-segments bar, ulikt Trumfs
+tosegment-`Fremdriftsbar`). Companion Ticket: baren vises bare når billetten er
+opptjent, mot neste grense. Fly Premium: baren vises alltid (nivå 1 er "0+"), og
+statusteksten får et "Nivå N."-prefiks. Nye domain-funksjoner
+`companionTicketBand`/`flyPremiumBand` gir båndets gulv/tak.
+
+### Resultat
+`npm run lint`/`tsc --noEmit` 0 feil, `npm test` 280/280 (opp fra 269, 11 nye: 4+4
+domain-tester, 4 Hjem-tester for bar-tilstedeværelse/skjuling og riktig prosent).
+
+Docker-verifisering mot EKTE data på `petter@eksempel.test`s konto (som i dag ligger
+rett over Companion Ticket-grensen, 152 245 kr brukt på Amex): skrudde kort på
+`harFlyPremium`/`bonuspoengSiste12Mnd` (100 000) for et midt-i-nivå-eksempel,
+bekreftet begge barene viste korrekt matematikk (Companion Ticket: "152 245 av
+300 000 kr brukt på Amex", ca. 1,5 %; Fly Premium: "Nivå 2: 100 081 av 125 000
+poeng", ca. 50,2 % — begge regnet for hånd og stemte), tilbakestilte feltene til sin
+opprinnelige verdi etterpå.
+
+**Landet i 2 commits** på `claude/eager-carson-eldvjj`: 78b2829 (koden + tester),
+14118ad (spec til `done`).
+
+### Åpne punkter
+- Anneli bør selv bekrefte i en ekte nettleser at barene ser bra ut visuelt (farge,
+  avrunding, mørk modus) for begge kortene, ikke bare at tallene stemmer.
+- Ikke pushet til GitHub ennå.
+
+Speiles i `issues.md`.

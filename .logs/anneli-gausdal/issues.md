@@ -1,5 +1,8 @@
 # Åpne punkter
 
+- [ ] 2026-12-06 [fly-premium-forsvant-data-fiks](969-2026-12-06-16-25-00-fly-premium-forsvant-data-fiks.md) — Anneli: sett riktig `bonuspoengSiste12Mnd`-startverdi via Meg → "Oppdater saldoer" (står nå på `0`, en plassholder etter dataretting, ikke det faktiske poengtallet)
+- [x] 2026-12-02 [meg-endre-oppsett-og-saldoer](990-2026-12-02-10-22-00-meg-endre-oppsett-og-saldoer.md) — `harFlyPremium` ble satt til `false` direkte i databasen for en test (2026-12-02) og aldri reversert, som gjorde at Fly Premium-kortet forsvant fra Hjem (løst 2026-12-06: satt tilbake til `true`, se [fly-premium-forsvant-data-fiks](969-2026-12-06-16-25-00-fly-premium-forsvant-data-fiks.md))
+
 - [ ] 2026-12-06 [registrer-kjop-tilbake-knapp](970-2026-12-06-16-02-00-registrer-kjop-tilbake-knapp.md) — Anneli: bekreft i en ekte nettleser at "Tilbake til Hjem"-lenken på /registrer-kjop nå ser tilstrekkelig liten ut, eller om hun fortsatt vil ha det andre alternativet (fjern helt + bunnmeny under Lagre-knappen) i stedet
 
 - [x] 2026-12-04 [se-kjopslisten](984-2026-12-04-20-45-43-se-kjopslisten.md) — manuell nettleser-verifisering (docker compose + to testbrukere) av Story 2.5 (sortering, "ca."-regel, tom tilstand, 5-nyeste-grense, bruker A/B-filtrering) (løst 2026-12-04: orkestrator kjørte selv en Docker-runde med 3 testbrukere, alle 7 I/O-matrise-rader bekreftet)

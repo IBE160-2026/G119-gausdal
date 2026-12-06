@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { krevSesjon } from '../../krev-sesjon';
 import { db } from '../../db';
 import { formaterDato, formaterTall } from '../../norsk-format';
+import { harOpptjentCompanionTicket } from '../../../domain/companion-ticket';
 import LoggUtKnapp from './logg-ut-knapp';
 import SaldoForm from './saldo-form';
 import ByttPassordForm from './bytt-passord-form';
@@ -40,12 +41,19 @@ export default async function MegSide() {
   const sesjon = await krevSesjon();
   const brukerId = sesjon.user.id;
 
-  const [brukerProfil, brukerKort] = await Promise.all([
+  const [brukerProfil, brukerKort, amexForbrukSum] = await Promise.all([
     db.brukerProfil.findUnique({ where: { brukerId } }),
     db.brukerKort.findMany({
       where: { brukerId },
       include: { kort: true },
       orderBy: { kort: { navn: 'asc' } },
+    }),
+    // Annelis forslag 2026-12-06 (FR-19): samme forbrukssum som Hjem
+    // ((app)/page.tsx) -- brukes til å avgjøre om utløpsdatoen faktisk kan
+    // redigeres (billetten må være opptjent, ikke bare "målt mot").
+    db.kjop.aggregate({
+      where: { brukerId, kort: { kode: AMEX_ELITE_KODE } },
+      _sum: { belopOre: true },
     }),
   ]);
 
@@ -68,6 +76,14 @@ export default async function MegSide() {
   // lagreOppsett erstatter BrukerKort helt.
   const visCompanionTicket = brukerProfil.harCompanionTicket && harAmexElite;
   const visFlyPremium = brukerProfil.harFlyPremium && harMastercardPremium;
+
+  // Annelis forslag 2026-12-06: utløpsdatoen kan ikke redigeres før
+  // billetten faktisk er opptjent (150 000 kr brukt på Amex) -- samme
+  // grense og samme forbrukssum (startverdi + registrerte Amex-kjøp) som
+  // Hjem bruker til å vise fremgangen.
+  const amexForbrukTotalOre = (brukerProfil.amexForbrukOre ?? 0) + (amexForbrukSum._sum.belopOre ?? 0);
+  const kanRedigereCompanionTicketUtlopsdato =
+    visCompanionTicket && harOpptjentCompanionTicket(amexForbrukTotalOre);
 
   return (
     <main>
@@ -111,8 +127,9 @@ export default async function MegSide() {
 
       {/* Annelis forslag 2026-12-06 (FR-19): egen, liten seksjon (ikke
           bolted inn i SaldoForm) -- utløpsdatoen er bare relevant når
-          Companion Ticket faktisk er et valgt mål. */}
-      {visCompanionTicket && (
+          Companion Ticket faktisk er et valgt mål OG faktisk opptjent
+          (150 000 kr brukt på Amex), ikke bare et valgt mål. */}
+      {kanRedigereCompanionTicketUtlopsdato && (
         <section>
           <h2>Companion Ticket</h2>
           <CompanionTicketForm utlopsdato={datoTilStreng(brukerProfil.companionTicketUtlopsdato)} />

@@ -3,7 +3,7 @@ import { krevSesjon } from '../krev-sesjon';
 import { db } from '../db';
 import { formaterDato, formaterTall } from '../norsk-format';
 import { nermesteFlyPremiumNiva } from '../../domain/fly-premium';
-import { nermesteCompanionTicketGrense } from '../../domain/companion-ticket';
+import { harOpptjentCompanionTicket, nermesteCompanionTicketGrense } from '../../domain/companion-ticket';
 import { beregnOverfortOgVentendeTrumfPoeng } from '../../domain/trumf';
 import { hentAktivSats } from '../registrer-kjop/sats';
 import Hovedtallkort from '../components/hovedtallkort';
@@ -132,20 +132,28 @@ export default async function HjemSide() {
     // kan brukes steder appen ikke registrerer kjøp i), en kjent,
     // akseptert avgrensning (se spec).
     const amexForbrukTotalOre = (brukerProfil.amexForbrukOre ?? 0) + (amexForbrukSum._sum.belopOre ?? 0);
-    const { grenseOre, gjenstaendeOre } = nermesteCompanionTicketGrense(amexForbrukTotalOre);
-    const forbrukKr = formaterTall(Math.floor(amexForbrukTotalOre / 100));
-    const grenseKr = formaterTall(Math.floor(grenseOre / 100));
-    // Annelis forslag 2026-12-06: ekte utløpsdato, satt på Meg
-    // (companion-ticket-form.tsx) -- "ikke spores ennå" bare når feltet
-    // faktisk er tomt (null), ikke en fast tekst uansett.
-    const utlopsdatoTekst =
-      brukerProfil.companionTicketUtlopsdato !== null
-        ? `Utløper ${formaterDato(brukerProfil.companionTicketUtlopsdato)}.`
-        : 'Utløpsdato er ikke satt ennå.';
-    companionTicketStatus =
-      gjenstaendeOre > 0
-        ? `${forbrukKr} kr brukt på Amex. ${formaterTall(Math.floor(gjenstaendeOre / 100))} kr igjen til ${grenseKr} kr. ${utlopsdatoTekst}`
-        : `Du har nådd ${grenseKr} kr brukt på Amex. ${utlopsdatoTekst}`;
+
+    // Annelis forslag 2026-12-06: under 150 000 kr er INGEN billett opptjent
+    // ennå (ulikt Fly Premiums "nivå 1 = 0+") -- ingen fremgangstekst eller
+    // utløpsdato gir mening før da.
+    if (!harOpptjentCompanionTicket(amexForbrukTotalOre)) {
+      companionTicketStatus = 'Ingen Companion Ticket opptjent.';
+    } else {
+      const { grenseOre, gjenstaendeOre } = nermesteCompanionTicketGrense(amexForbrukTotalOre);
+      const forbrukKr = formaterTall(Math.floor(amexForbrukTotalOre / 100));
+      const grenseKr = formaterTall(Math.floor(grenseOre / 100));
+      // Annelis forslag 2026-12-06: ekte utløpsdato, satt på Meg
+      // (companion-ticket-form.tsx) -- "ikke spores ennå" bare når feltet
+      // faktisk er tomt (null), ikke en fast tekst uansett.
+      const utlopsdatoTekst =
+        brukerProfil.companionTicketUtlopsdato !== null
+          ? `Utløper ${formaterDato(brukerProfil.companionTicketUtlopsdato)}.`
+          : 'Utløpsdato er ikke satt ennå.';
+      companionTicketStatus =
+        gjenstaendeOre > 0
+          ? `${forbrukKr} kr brukt på Amex. ${formaterTall(Math.floor(gjenstaendeOre / 100))} kr igjen til ${grenseKr} kr. ${utlopsdatoTekst}`
+          : `Du har nådd ${grenseKr} kr brukt på Amex. ${utlopsdatoTekst}`;
+    }
   }
 
   return (

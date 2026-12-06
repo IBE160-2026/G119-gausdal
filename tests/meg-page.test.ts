@@ -8,9 +8,10 @@ import MegSide from '../src/app/(app)/meg/page';
 // direkte, ikke JSX), så den kalles direkte og resultatet rendres med
 // renderToStaticMarkup for å kunne lese av tekstinnholdet (ikke bare
 // sant/usant på selve elementet).
-const { findUniqueMock, findManyMock, krevSesjonMock } = vi.hoisted(() => ({
+const { findUniqueMock, findManyMock, kjopAggregateMock, krevSesjonMock } = vi.hoisted(() => ({
   findUniqueMock: vi.fn(),
   findManyMock: vi.fn(),
+  kjopAggregateMock: vi.fn(),
   krevSesjonMock: vi.fn(),
 }));
 
@@ -18,6 +19,7 @@ vi.mock('../src/app/db', () => ({
   db: {
     brukerProfil: { findUnique: findUniqueMock },
     brukerKort: { findMany: findManyMock },
+    kjop: { aggregate: kjopAggregateMock },
   },
 }));
 
@@ -64,8 +66,10 @@ describe('MegSide (spec-1-7/1-8)', () => {
   beforeEach(() => {
     findUniqueMock.mockReset();
     findManyMock.mockReset();
+    kjopAggregateMock.mockReset();
     krevSesjonMock.mockReset();
     krevSesjonMock.mockResolvedValue({ user: { id: 'bruker-1', email: 'bruker1@eksempel.test' } });
+    kjopAggregateMock.mockResolvedValue({ _sum: { belopOre: 0 } });
   });
 
   it('viser IKKE Companion Ticket/Fly Premium når flagget er satt men kortet ikke lenger finnes', async () => {
@@ -108,10 +112,12 @@ describe('MegSide (spec-1-7/1-8)', () => {
 
   // FR-19 (Annelis forslag 2026-12-06): Companion Ticket-utløpsdato-
   // seksjonen (CompanionTicketForm) skal bare vises når visCompanionTicket
-  // er sann (samme re-sjekk som Companion Ticket: Ja-linjen over).
-  it('viser Companion Ticket-utløpsdato-seksjonen med forhåndsutfylt dato når flagget og kortet finnes', async () => {
+  // er sann (samme re-sjekk som Companion Ticket: Ja-linjen over) OG
+  // billetten faktisk er opptjent (150 000 kr brukt på Amex).
+  it('viser Companion Ticket-utløpsdato-seksjonen med forhåndsutfylt dato når flagget, kortet og grensen er nådd', async () => {
     findUniqueMock.mockResolvedValueOnce({
       ...BRUKER_PROFIL_BASE,
+      amexForbrukOre: 150_000_00,
       companionTicketUtlopsdato: new Date('2027-03-15T00:00:00.000Z'),
     });
     findManyMock.mockResolvedValueOnce([{ kort: { kode: 'amex-elite', navn: 'Amex Elite' } }]);
@@ -123,8 +129,21 @@ describe('MegSide (spec-1-7/1-8)', () => {
   });
 
   it('skjuler Companion Ticket-utløpsdato-seksjonen når Amex Elite-kortet ikke finnes', async () => {
-    findUniqueMock.mockResolvedValueOnce(BRUKER_PROFIL_BASE);
+    findUniqueMock.mockResolvedValueOnce({ ...BRUKER_PROFIL_BASE, amexForbrukOre: 150_000_00 });
     findManyMock.mockResolvedValueOnce([]);
+
+    const html = renderToStaticMarkup(await MegSide());
+
+    expect(html).not.toContain('Companion Ticket utløpsdato');
+  });
+
+  // Annelis forslag 2026-12-06: under 150 000 kr er ingen billett opptjent
+  // ennå -- da skal det ikke være mulig å legge til en utløpsdato, selv om
+  // Companion Ticket er et valgt mål og Amex Elite-kortet finnes.
+  it('skjuler Companion Ticket-utløpsdato-seksjonen når forbruket er under 150 000 kr', async () => {
+    findUniqueMock.mockResolvedValueOnce({ ...BRUKER_PROFIL_BASE, amexForbrukOre: 100_000_00 });
+    findManyMock.mockResolvedValueOnce([{ kort: { kode: 'amex-elite', navn: 'Amex Elite' } }]);
+    kjopAggregateMock.mockResolvedValueOnce({ _sum: { belopOre: 40_000_00 } }); // 140 000 kr totalt
 
     const html = renderToStaticMarkup(await MegSide());
 

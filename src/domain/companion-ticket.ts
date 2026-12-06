@@ -31,3 +31,11 @@ export function nermesteCompanionTicketGrense(amexForbrukOre: number): Companion
   const hoyesteGrense = COMPANION_TICKET_GRENSER_ORE[COMPANION_TICKET_GRENSER_ORE.length - 1];
   return { grenseOre: hoyesteGrense, gjenstaendeOre: 0 };
 }
+
+// Annelis forslag 2026-12-06: ulikt Fly Premium (der nivå 1 er "0+", altså
+// alltid oppnådd), er den laveste Companion Ticket-grensen 150 000 kr —
+// under den er INGEN billett opptjent ennå, ikke "nivå 0". Brukes til å
+// skjule fremgangsteksten/utløpsdato-redigeringen før første grense er nådd.
+export function harOpptjentCompanionTicket(amexForbrukOre: number): boolean {
+  return amexForbrukOre >= COMPANION_TICKET_GRENSER_ORE[0];
+}

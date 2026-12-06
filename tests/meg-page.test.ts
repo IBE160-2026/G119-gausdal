@@ -169,26 +169,46 @@ describe('MegSide (spec-1-7/1-8)', () => {
     expect(html).toContain('value="50000"');
   });
 
-  // Annelis forslag 2026-12-06: Mastercard-relaterte felt (Fly
-  // Premium-poengene) grupperes i et eget "Mastercard Premium"-fieldset i
-  // SaldoForm, bare vist/krevd når Fly Premium er valgt (uendret
-  // betingelse, bare ny visuell gruppering).
-  it('grupperer Fly Premium-poengfeltet under "Mastercard Premium" når Fly Premium er valgt', async () => {
+  // Annelis forslag 2026-12-06: Mastercard-poengene (Fly Premium) har sin
+  // EGEN seksjon med egen Lagre-knapp (MastercardPoengForm) -- en delt
+  // knapp med Trumf-kroner/Bonuspoeng i dag i SaldoForm gjorde det uklart
+  // om feltet faktisk ble lagret. Samme betingelse (harFlyPremium) som
+  // tidligere.
+  it('viser "Mastercard Premium"-seksjonen med egen Lagre-knapp når Fly Premium er valgt', async () => {
     findUniqueMock.mockResolvedValueOnce(BRUKER_PROFIL_BASE);
     findManyMock.mockResolvedValueOnce([]);
 
     const html = renderToStaticMarkup(await MegSide());
 
-    expect(html).toContain('<legend>Mastercard Premium</legend>');
+    expect(html).toContain('<h2>Mastercard Premium</h2>');
     expect(html).toContain('Poeng opptjent siste 12 måneder');
+    expect(html).toContain('value="2000"');
   });
 
-  it('viser ikke "Mastercard Premium"-gruppen når Fly Premium ikke er valgt', async () => {
+  it('viser ikke "Mastercard Premium"-seksjonen når Fly Premium ikke er valgt', async () => {
     findUniqueMock.mockResolvedValueOnce({ ...BRUKER_PROFIL_BASE, harFlyPremium: false });
     findManyMock.mockResolvedValueOnce([]);
 
     const html = renderToStaticMarkup(await MegSide());
 
     expect(html).not.toContain('Mastercard Premium');
+  });
+
+  // Regresjonsvern: SaldoForm skal IKKE lenger ha et eget Mastercard-felt
+  // (flyttet til sin egen seksjon over) eller Amex-felt (flyttet tidligere
+  // samme dag) -- bare Bonuspoeng i dag og Trumf-kroner er igjen der.
+  it('SaldoForms "Oppdater saldoer"-seksjon har ikke lenger egne Mastercard-/Amex-felt', async () => {
+    findUniqueMock.mockResolvedValueOnce(BRUKER_PROFIL_BASE);
+    findManyMock.mockResolvedValueOnce([]);
+
+    const html = renderToStaticMarkup(await MegSide());
+    const oppdaterSaldoerStart = html.indexOf('Oppdater saldoer');
+    const mastercardStart = html.indexOf('Mastercard Premium');
+    const oppdaterSaldoerUtdrag = html.slice(oppdaterSaldoerStart, mastercardStart);
+
+    expect(oppdaterSaldoerUtdrag).not.toContain('Poeng opptjent siste 12 måneder');
+    expect(oppdaterSaldoerUtdrag).not.toContain('Amex-forbruk');
+    expect(oppdaterSaldoerUtdrag).toContain('Bonuspoeng i dag');
+    expect(oppdaterSaldoerUtdrag).toContain('Trumf-kroner siden siste overføring');
   });
 });

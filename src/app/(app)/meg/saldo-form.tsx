@@ -5,14 +5,16 @@ import { useRouter } from 'next/navigation';
 import { lagreMal, type LagreMalFeil } from '../../oppsett/mal/handlinger';
 
 type SaldoFormProps = {
-  // Sendes uendret til lagreMal() sammen med de tre redigerte feltene under
+  // Sendes uendret til lagreMal() sammen med de to redigerte feltene under
   // (Boundaries: samme validering/Companion Ticket/Fly Premium-revalidering
   // som /oppsett/mal, ikke en ny, parallell valideringssti). amexForbrukOre
-  // er IKKE lenger redigerbart her (Annelis forslag 2026-12-06: flyttet til
-  // egen AmexForbrukForm under "American Express"-seksjonen, sammen med
-  // Companion Ticket-utløpsdatoen) -- men lagreMal() krever fortsatt verdien
-  // i hvert kall, så den sendes uendret videre, akkurat som poengmal/
-  // harCompanionTicket/harFlyPremium allerede gjør.
+  // og bonuspoengSiste12Mnd er IKKE lenger redigerbare her (Annelis forslag
+  // 2026-12-06: flyttet til egne AmexForbrukForm/MastercardPoengForm under
+  // hver sin kort-seksjon, med egne Lagre-knapper -- en delt knapp med
+  // Trumf-kroner/Bonuspoeng i dag gjorde det uklart om feltet faktisk ble
+  // lagret) -- men lagreMal() krever fortsatt begge verdiene i hvert kall,
+  // så de sendes uendret videre, akkurat som poengmal/harCompanionTicket/
+  // harFlyPremium allerede gjør.
   poengmal: number;
   harCompanionTicket: boolean;
   harFlyPremium: boolean;
@@ -50,10 +52,10 @@ function heltallStreng(verdi: number | null): string {
 // også henter ny BrukerProfil.updatedAt slik at Megs "sist oppdatert
 // [dato]"-tekst oppdateres.
 //
-// Annelis forslag 2026-12-06: feltene er gruppert i et "Mastercard
-// Premium"-fieldset (Fly Premium-poengene) — Amex-forbruket er flyttet UT
-// til en egen AmexForbrukForm (sammen med Companion Ticket-utløpsdatoen),
-// se (app)/meg/page.tsx.
+// Annelis forslag 2026-12-06: Mastercard-poengene og Amex-forbruket er
+// flyttet UT til hver sin egen widget (MastercardPoengForm/AmexForbrukForm,
+// se (app)/meg/page.tsx) -- denne widgeten har nå bare de to feltene som
+// ikke er kort-spesifikke (Bonuspoeng i dag, Trumf-kroner).
 export default function SaldoForm({
   poengmal,
   harCompanionTicket,
@@ -67,16 +69,10 @@ export default function SaldoForm({
   const bonuspoengIDagId = useId();
   const bonuspoengIDagHjelpId = useId();
   const bonuspoengIDagFeilId = useId();
-  const bonuspoengSiste12MndId = useId();
-  const bonuspoengSiste12MndHjelpId = useId();
-  const bonuspoengSiste12MndFeilId = useId();
   const trumfKronerId = useId();
   const trumfKronerFeilId = useId();
 
   const [bonuspoengIDagVerdi, setBonuspoengIDagVerdi] = useState(heltallStreng(bonuspoengIDag));
-  const [bonuspoengSiste12MndVerdi, setBonuspoengSiste12MndVerdi] = useState(
-    heltallStreng(bonuspoengSiste12Mnd),
-  );
   const [trumfKronerVerdi, setTrumfKronerVerdi] = useState(oreTilKronerStreng(trumfKronerOre));
   const [feil, setFeil] = useState<LagreMalFeil>({});
   const [venter, setVenter] = useState(false);
@@ -94,12 +90,13 @@ export default function SaldoForm({
         harCompanionTicket,
         harFlyPremium,
         bonuspoengIDag: bonuspoengIDagVerdi,
-        bonuspoengSiste12Mnd: bonuspoengSiste12MndVerdi,
-        // Annelis forslag 2026-12-06: ikke lenger redigerbart i DETTE
-        // skjemaet (se AmexForbrukForm), men lagreMal() krever uansett
-        // verdien i hvert kall -- sendes uendret videre, samme "sendes
-        // uendret"-mønster som poengmal/harCompanionTicket/harFlyPremium
-        // allerede bruker over.
+        // Annelis forslag 2026-12-06: ingen av disse to er lenger
+        // redigerbare i DETTE skjemaet (se MastercardPoengForm/
+        // AmexForbrukForm), men lagreMal() krever uansett begge verdiene i
+        // hvert kall -- sendes uendret videre, samme "sendes uendret"-
+        // mønster som poengmal/harCompanionTicket/harFlyPremium allerede
+        // bruker over.
+        bonuspoengSiste12Mnd: heltallStreng(bonuspoengSiste12Mnd),
         amexForbruk: oreTilKronerStreng(amexForbrukOre),
         trumfKroner: trumfKronerVerdi,
       });
@@ -150,42 +147,6 @@ export default function SaldoForm({
           </p>
         )}
       </div>
-
-      {/* Annelis forslag 2026-12-06: gruppert i et eget "Mastercard
-          Premium"-fieldset, samme betingelse som mal-form.tsx — bare vist/
-          krevd når Fly Premium er valgt. */}
-      {harFlyPremium && (
-        <fieldset>
-          <legend>Mastercard Premium</legend>
-          <div>
-            <label htmlFor={bonuspoengSiste12MndId}>Poeng opptjent siste 12 måneder</label>
-            <input
-              id={bonuspoengSiste12MndId}
-              name="bonuspoeng-siste-12-mnd"
-              type="text"
-              inputMode="decimal"
-              value={bonuspoengSiste12MndVerdi}
-              onChange={(event) => setBonuspoengSiste12MndVerdi(event.target.value)}
-              disabled={venter}
-              aria-invalid={feil.bonuspoengSiste12Mnd ? true : undefined}
-              aria-describedby={
-                feil.bonuspoengSiste12Mnd
-                  ? `${bonuspoengSiste12MndHjelpId} ${bonuspoengSiste12MndFeilId}`
-                  : bonuspoengSiste12MndHjelpId
-              }
-            />
-            <p id={bonuspoengSiste12MndHjelpId}>
-              Poeng du har tjent de siste 12 månedene, også de du har brukt. Brukes til Fly
-              Premium.
-            </p>
-            {feil.bonuspoengSiste12Mnd && (
-              <p id={bonuspoengSiste12MndFeilId} role="alert">
-                {feil.bonuspoengSiste12Mnd}
-              </p>
-            )}
-          </div>
-        </fieldset>
-      )}
 
       <div>
         <label htmlFor={trumfKronerId}>Trumf-kroner siden siste overføring (kr)</label>

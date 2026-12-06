@@ -7,6 +7,7 @@ import LoggUtKnapp from './logg-ut-knapp';
 import SaldoForm from './saldo-form';
 import ByttPassordForm from './bytt-passord-form';
 import AmexForbrukForm from './amex-forbruk-form';
+import MastercardPoengForm from './mastercard-poeng-form';
 import CompanionTicketForm from './companion-ticket-form';
 
 const AMEX_ELITE_KODE = 'amex-elite';
@@ -125,6 +126,18 @@ export default async function MegSide() {
           trumfKronerOre={brukerProfil.trumfKronerOre}
         />
       </section>
+
+      {/* Annelis forslag 2026-12-06: Mastercard-poengene i sin egen
+          seksjon med egen Lagre-knapp -- en delt knapp med Trumf-kroner/
+          Bonuspoeng i dag i SaldoForm gjorde det uklart om feltet faktisk
+          ble lagret. Samme betingelse (harFlyPremium) som den tidligere
+          fieldseten i SaldoForm hadde. */}
+      {brukerProfil.harFlyPremium && (
+        <section>
+          <h2>Mastercard Premium</h2>
+          <MastercardPoengForm bonuspoengSiste12Mnd={brukerProfil.bonuspoengSiste12Mnd} />
+        </section>
+      )}
 
       {/* Annelis forslag 2026-12-06: Amex-forbruket og Companion
           Ticket-utløpsdatoen hører sammen (begge American Express/Amex

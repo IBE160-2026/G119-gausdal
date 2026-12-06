@@ -29,10 +29,14 @@ fritekstregistrering med KI (planlagt i en senere epic).
 - [Docker](https://www.docker.com/) med Docker Compose (for å kjøre appen)
 - [Node.js](https://nodejs.org/) 22 LTS og npm (for å kjøre tester lokalt uten Docker)
 
-Ingen nøkler eller nettverkstilgang er nødvendig for å starte appen eller kjøre testene i v1.
-Fritekstregistrering med KI er ikke bygget i v1 — appen bruker bare manuelle skjemaer, og
-vil fortsette å virke fullt ut selv etter at en fremtidig KI-nøkkel (`OpenRouter`, NFR-2)
-eventuelt legges til senere.
+### API-nøkler
+
+**Ingen API-nøkler er nødvendige for å kjøre appen.** Alt i v1 — innlogging,
+registrering av kjøp, regelmotoren, Hjem og Før kjøp — fungerer uten nettverkstilgang
+og uten noen `.env`-verdier satt (standardverdier for lokal utvikling brukes
+automatisk, se under). Fritekstregistrering med KI (som ville brukt en OpenRouter-
+nøkkel, NFR-2) er ikke bygget i v1 og er derfor ikke et krav for å kjøre appen i det
+hele tatt.
 
 ## Kjøre appen
 

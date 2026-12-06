@@ -14,6 +14,7 @@
 - [ ] 2026-12-06 [hjem-velkomstboble](972-2026-12-06-13-20-00-hjem-velkomstboble.md) — Anneli: bekreft i en ekte nettleser at velkomstbobla vises ved første besøk på Hjem, at "Lukk" fjerner den, og at den ikke kommer tilbake ved siden-oppfriskning i samme nettleser
 - [ ] 2026-12-06 [companion-ticket-og-fly-premium-sporing](971-2026-12-06-13-40-00-companion-ticket-og-fly-premium-sporing.md) — Anneli: bekreft i en ekte nettleser at Companion Ticket/Fly Premium-kortene på Hjem viser riktig fremgang og oppdaterer seg når nye kjøp registreres
 - [ ] 2026-12-06 [companion-ticket-og-fly-premium-sporing](971-2026-12-06-13-40-00-companion-ticket-og-fly-premium-sporing.md) — Anneli: sett en utløpsdato på Meg i en ekte nettleser, bekreft "Lagret.", at datoen består ved gjenbesøk, at Hjem viser "Utløper ...", og at tømming av feltet gir "ikke satt ennå." igjen
+- [ ] 2026-12-06 [companion-ticket-og-fly-premium-sporing](971-2026-12-06-13-40-00-companion-ticket-og-fly-premium-sporing.md) — Anneli: bekreft i en ekte nettleser at Companion Ticket-kortet viser "Ingen Companion Ticket opptjent" og at utløpsdato-skjemaet er borte fra Meg når Amex-forbruket er under 150 000 kr
 
 - [x] 2026-11-17 [verktoysjekk-og-python](999-2026-11-17-13-03-22-verktoysjekk-og-python.md) — legg `~/.local/bin` på PATH (`uv python update-shell`) så `python3.14` virker i terminalen (løst 2026-11-17)
 

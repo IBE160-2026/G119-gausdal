@@ -81,3 +81,43 @@ tester), e3dfc70 (spec til `done`).
 - Ikke pushet til GitHub ennå.
 
 Speiles i `issues.md`.
+
+## 2026-12-06 kl. 14:15 — Anneli Gausdal
+
+### Oppgave
+Fortsettelse: "dersom man kommer under grensen på 150 000 kr brukt på american
+express, bør det ikke være mulig å legge til utløpsdato, og det bør stå i 'hjem'
+'Ingen Companion-ticket opptjent'." Utløpsdatoen (forrige seksjon) kunne til nå
+settes/vises uavhengig av om noen billett faktisk var opptjent.
+
+### Plan
+Se `_bmad-output/implementation-artifacts/spec-companion-ticket-grense-for-opptjening.md`.
+Ny domain-funksjon `harOpptjentCompanionTicket` (150 000 kr-grensen, ulikt Fly
+Premiums "nivå 1 = 0+"). Hjem viser "Ingen Companion Ticket opptjent." under
+grensen. Meg henter nå samme Amex-forbrukssum som Hjem og skjuler
+utløpsdato-skjemaet helt til grensen er nådd.
+
+### Resultat
+`npm run lint`/`tsc --noEmit` 0 feil, `npm test` 269/269 (opp fra 263, 6 nye: 4
+domain-tester for `harOpptjentCompanionTicket`, 1 Hjem-test for "under grensen", 1
+Meg-test for skjult seksjon under grensen — pluss 3 eksisterende tester justert til
+å ligge over/under grensen med vilje).
+
+Docker-verifisering mot EKTE data på `petter@eksempel.test`s konto, som i dag
+faktisk ligger UNDER grensen (startverdi 134 054 kr + 1 813,57 kr registrerte
+Amex-kjøp = 135 867,57 kr): bekreftet Hjem viser "Ingen Companion Ticket opptjent"
+og Meg IKKE viser utløpsdato-skjemaet. Satte `amexForbrukOre` midlertidig til
+160 000 kr, bekreftet Hjem viste fremgangstekst + en allerede lagret dato fra
+tidligere testing ("Utløper 31. desember 2027.", upåvirket av denne endringen) og at
+Meg nå viste skjemaet, tilbakestilte feltet til sin opprinnelige verdi etterpå.
+
+**Landet i 2 commits** på `claude/eager-carson-eldvjj`: 579bc2d (koden + tester),
+cd4b52c (spec til `done`).
+
+### Åpne punkter
+- Anneli bør selv bekrefte i en ekte nettleser: reduser Amex-startverdien under
+  150 000 kr i `/oppsett/mal` eller Meg og se at Companion Ticket-kortet på Hjem går
+  til "Ingen Companion Ticket opptjent" og at utløpsdato-skjemaet forsvinner fra Meg.
+- Ikke pushet til GitHub ennå.
+
+Speiles i `issues.md`.

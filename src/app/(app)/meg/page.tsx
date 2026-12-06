@@ -5,9 +5,27 @@ import { formaterDato, formaterTall } from '../../norsk-format';
 import LoggUtKnapp from './logg-ut-knapp';
 import SaldoForm from './saldo-form';
 import ByttPassordForm from './bytt-passord-form';
+import CompanionTicketForm from './companion-ticket-form';
 
 const AMEX_ELITE_KODE = 'amex-elite';
 const MASTERCARD_PREMIUM_KODE = 'mastercard-premium';
+
+// FR-19 (Annelis forslag 2026-12-06): dato-only yyyy-mm-dd-streng fra en
+// Date, samme UTC-tolkning som (app)/kjop/[id]/page.tsx' egen
+// datoTilStreng -- en dato lagret som UTC-midnatt skal forhåndsutfylles med
+// SAMME kalenderdag, uten tidssone-forskyvning. Duplisert hit (ikke
+// importert derfra), samme "liten, route-scoped hjelpefunksjon"-mønster som
+// resten av appen allerede bruker.
+function datoTilStreng(dato: Date | null | undefined): string {
+  if (dato === null || dato === undefined) {
+    return '';
+  }
+
+  const ar = dato.getUTCFullYear();
+  const maned = String(dato.getUTCMonth() + 1).padStart(2, '0');
+  const dag = String(dato.getUTCDate()).padStart(2, '0');
+  return `${ar}-${maned}-${dag}`;
+}
 
 // FR-1 / FR-2 / FR-3 / FR-4 / FR-5 / FR-6: Meg er en ekte Server Component
 // (Story 1.3s plassholder er historisk) — henter BrukerProfil+BrukerKort
@@ -90,6 +108,16 @@ export default async function MegSide() {
           trumfKronerOre={brukerProfil.trumfKronerOre}
         />
       </section>
+
+      {/* Annelis forslag 2026-12-06 (FR-19): egen, liten seksjon (ikke
+          bolted inn i SaldoForm) -- utløpsdatoen er bare relevant når
+          Companion Ticket faktisk er et valgt mål. */}
+      {visCompanionTicket && (
+        <section>
+          <h2>Companion Ticket</h2>
+          <CompanionTicketForm utlopsdato={datoTilStreng(brukerProfil.companionTicketUtlopsdato)} />
+        </section>
+      )}
 
       <LoggUtKnapp />
     </main>

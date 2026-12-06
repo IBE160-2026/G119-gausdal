@@ -64,6 +64,7 @@ const BRUKER_PROFIL_BASE = {
   bonuspoengSiste12Mnd: 0,
   amexForbrukOre: 0,
   trumfKronerOre: 0,
+  companionTicketUtlopsdato: null,
 };
 
 describe('HjemSide (Story 2.4, AR-6)', () => {
@@ -286,6 +287,39 @@ describe('HjemSide (Story 2.4, AR-6)', () => {
     const html = renderToStaticMarkup(await HjemSide());
 
     expect(html).toContain('120 000 kr brukt på Amex. 30 000 kr igjen til 150 000 kr.');
+  });
+
+  // Annelis forslag 2026-12-06 (FR-19): utløpsdatoen settes på Meg
+  // (companion-ticket-form.tsx) og skal vises på Hjem når den er satt.
+  it('Companion Ticket: viser faktisk utløpsdato når den er satt', async () => {
+    findUniqueBrukerProfilMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harCompanionTicket: true,
+      amexForbrukOre: 0,
+      companionTicketUtlopsdato: new Date('2027-03-15T00:00:00.000Z'),
+    });
+    findManyBrukerKortMock.mockResolvedValueOnce([{ kort: { kode: 'amex-elite' } }]);
+    kjopAggregateMock.mockResolvedValueOnce({ _sum: { belopOre: 0 } });
+
+    const html = renderToStaticMarkup(await HjemSide());
+
+    expect(html).toContain('Utløper 15. mars 2027.');
+    expect(html).not.toContain('ikke satt ennå');
+  });
+
+  it('Companion Ticket: viser "ikke satt ennå" når ingen utløpsdato er registrert', async () => {
+    findUniqueBrukerProfilMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harCompanionTicket: true,
+      amexForbrukOre: 0,
+      companionTicketUtlopsdato: null,
+    });
+    findManyBrukerKortMock.mockResolvedValueOnce([{ kort: { kode: 'amex-elite' } }]);
+    kjopAggregateMock.mockResolvedValueOnce({ _sum: { belopOre: 0 } });
+
+    const html = renderToStaticMarkup(await HjemSide());
+
+    expect(html).toContain('Utløpsdato er ikke satt ennå.');
   });
 
   it('Companion Ticket skjules når brukeren ikke har Amex Elite (selv om harCompanionTicket er sann)', async () => {

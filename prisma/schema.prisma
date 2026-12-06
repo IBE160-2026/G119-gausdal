@@ -142,6 +142,13 @@ model BrukerProfil {
   amexForbrukOre       Int?
   trumfKronerOre       Int?
 
+  // Annelis forslag 2026-12-06 (FR-19): utløpsdatoen for en opptjent
+  // Companion Ticket, satt av brukeren selv på Meg -- `null` betyr "ikke
+  // satt ennå" (ikke nødvendigvis "ingen billett", se
+  // companion-ticket-form.tsx). Bare en dato, ikke et tidspunkt -- lagret
+  // som UTC-midnatt, samme mønster som Kjop.kjopsdato.
+  companionTicketUtlopsdato DateTime?
+
   @@map("bruker_profil")
 }
 

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { krevSesjon } from '../krev-sesjon';
 import { db } from '../db';
-import { formaterTall } from '../norsk-format';
+import { formaterDato, formaterTall } from '../norsk-format';
 import { nermesteFlyPremiumNiva } from '../../domain/fly-premium';
 import { nermesteCompanionTicketGrense } from '../../domain/companion-ticket';
 import { beregnOverfortOgVentendeTrumfPoeng } from '../../domain/trumf';
@@ -135,10 +135,17 @@ export default async function HjemSide() {
     const { grenseOre, gjenstaendeOre } = nermesteCompanionTicketGrense(amexForbrukTotalOre);
     const forbrukKr = formaterTall(Math.floor(amexForbrukTotalOre / 100));
     const grenseKr = formaterTall(Math.floor(grenseOre / 100));
+    // Annelis forslag 2026-12-06: ekte utløpsdato, satt på Meg
+    // (companion-ticket-form.tsx) -- "ikke spores ennå" bare når feltet
+    // faktisk er tomt (null), ikke en fast tekst uansett.
+    const utlopsdatoTekst =
+      brukerProfil.companionTicketUtlopsdato !== null
+        ? `Utløper ${formaterDato(brukerProfil.companionTicketUtlopsdato)}.`
+        : 'Utløpsdato er ikke satt ennå.';
     companionTicketStatus =
       gjenstaendeOre > 0
-        ? `${forbrukKr} kr brukt på Amex. ${formaterTall(Math.floor(gjenstaendeOre / 100))} kr igjen til ${grenseKr} kr. Utløpsdato er ikke spores ennå.`
-        : `Du har nådd ${grenseKr} kr brukt på Amex. Utløpsdato er ikke spores ennå.`;
+        ? `${forbrukKr} kr brukt på Amex. ${formaterTall(Math.floor(gjenstaendeOre / 100))} kr igjen til ${grenseKr} kr. ${utlopsdatoTekst}`
+        : `Du har nådd ${grenseKr} kr brukt på Amex. ${utlopsdatoTekst}`;
   }
 
   return (

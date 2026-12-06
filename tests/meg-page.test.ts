@@ -56,6 +56,7 @@ const BRUKER_PROFIL_BASE = {
   bonuspoengSiste12Mnd: 2000,
   amexForbrukOre: 300000,
   trumfKronerOre: 50000,
+  companionTicketUtlopsdato: null,
   updatedAt: new Date('2026-11-28T12:00:00Z'),
 };
 
@@ -103,5 +104,30 @@ describe('MegSide (spec-1-7/1-8)', () => {
     const html = renderToStaticMarkup(await MegSide());
 
     expect(html).toContain('E-post: bruker1@eksempel.test');
+  });
+
+  // FR-19 (Annelis forslag 2026-12-06): Companion Ticket-utløpsdato-
+  // seksjonen (CompanionTicketForm) skal bare vises når visCompanionTicket
+  // er sann (samme re-sjekk som Companion Ticket: Ja-linjen over).
+  it('viser Companion Ticket-utløpsdato-seksjonen med forhåndsutfylt dato når flagget og kortet finnes', async () => {
+    findUniqueMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      companionTicketUtlopsdato: new Date('2027-03-15T00:00:00.000Z'),
+    });
+    findManyMock.mockResolvedValueOnce([{ kort: { kode: 'amex-elite', navn: 'Amex Elite' } }]);
+
+    const html = renderToStaticMarkup(await MegSide());
+
+    expect(html).toContain('Companion Ticket utløpsdato');
+    expect(html).toContain('value="2027-03-15"');
+  });
+
+  it('skjuler Companion Ticket-utløpsdato-seksjonen når Amex Elite-kortet ikke finnes', async () => {
+    findUniqueMock.mockResolvedValueOnce(BRUKER_PROFIL_BASE);
+    findManyMock.mockResolvedValueOnce([]);
+
+    const html = renderToStaticMarkup(await MegSide());
+
+    expect(html).not.toContain('Companion Ticket utløpsdato');
   });
 });

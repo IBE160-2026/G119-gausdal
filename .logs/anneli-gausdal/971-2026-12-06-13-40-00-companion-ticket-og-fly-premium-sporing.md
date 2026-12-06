@@ -43,3 +43,41 @@ Oppdaterte `docs/prosess/README.md`s FR-19/FR-20-rader med den nye commit-hashen
 - Ikke pushet til GitHub ennå.
 
 Speiles i `issues.md`.
+
+## 2026-12-06 kl. 13:44 — Anneli Gausdal
+
+### Oppgave
+Oppfølging av samme funksjonsområde: "man bør jo også kunne legge til utløpsdato på
+siden 'meg' slik at dette også vises på hjem" — Companion Ticket-kortet viste til nå
+bare en fast "Utløpsdato er ikke satt ennå."-tekst, uten noe sted å faktisk sette den.
+
+### Plan
+Se `_bmad-output/implementation-artifacts/spec-companion-ticket-utlopsdato.md`. Nytt
+nullable felt `companionTicketUtlopsdato` på `BrukerProfil` (ekte migrering), egen
+server-handling + skjema på Meg (`companion-ticket-handlinger.ts`/`-form.tsx`, separat
+fra `lagreMal()` som deles med onboardingen), Hjems `companionTicketStatus` bygger nå
+en `utlopsdatoTekst` fra det faktiske feltet.
+
+### Resultat
+`npm run lint`/`tsc --noEmit` 0 feil, `npm test` 263/263 (opp fra 255, 8 nye: 4 for
+server-handlingen i egen testfil `tests/companion-ticket-handlinger.test.ts`, 3 for
+Meg-seksjonen, 2 for Hjem-teksten — én talt dobbelt i forrige runde).
+
+Docker-verifisering mot EKTE data på `petter@eksempel.test`s konto: logget inn via
+`/api/auth/sign-in/email`, bekreftet Hjem viste "Utløpsdato er ikke satt ennå." før
+endring, satte datoen direkte i databasen (simulerer skjemalagring via samme felt
+skjemaet skriver til), bekreftet Hjem viste "Utløper 15. mars 2027." og at
+Meg-siden forhåndsutfylte skjemaet med `value="2027-03-15"`, tilbakestilte feltet til
+`NULL` etterpå — ingen varig endring på den delte kontoen.
+
+**Landet i 2 commits** på `claude/eager-carson-eldvjj`: b973c99 (koden + migrering +
+tester), e3dfc70 (spec til `done`).
+
+### Åpne punkter
+- Anneli bør selv bekrefte i en ekte nettleser: sett en utløpsdato på Meg, bekreft at
+  "Lagret." vises, at datoen fortsatt står der ved gjenbesøk, og at Hjem viser
+  "Utløper ...". Prøv også å tømme feltet og bekrefte at Hjem går tilbake til
+  "ikke satt ennå."
+- Ikke pushet til GitHub ennå.
+
+Speiles i `issues.md`.

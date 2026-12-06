@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 13:50
-last_updated: 12-06-2026 12:58
+last_updated: 12-06-2026 13:05
 project: G119-gausdal
 project_key: NOKEY
 tracking_system: file-system
@@ -65,13 +65,17 @@ development_status:
   4-2-før-kjøp-skjermen: review
   epic-4-retrospective: optional
 
-  epic-5: in-progress
+  epic-5: done
   5-1-readme-som-sensor-kan-følge-uten-hjelp: done
   5-2-eksempeldata-som-viser-appen: done
   5-3-ryddig-repo: done
   5-4-testplan-og-kvalitetssikring-dokumentert: done
   5-5-prosessdokumentasjon-som-kan-følges: done
-  5-6-publisering-på-vercel: backlog
+  # 2026-12-06: Anneli klargjorde at faktisk Vercel-publisering IKKE er et reelt krav
+  # — bare at appen kan kjøres lokalt, med README som beskriver hvordan og hvilke
+  # API-nøkler som trengs. Satt til done på det grunnlaget (README allerede dekker
+  # dette, se spec-5-6-publisering-pa-vercel.md), ikke fordi appen er publisert.
+  5-6-publisering-på-vercel: done
   epic-5-retrospective: optional
 
   epic-6: backlog

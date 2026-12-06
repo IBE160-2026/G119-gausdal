@@ -1,6 +1,7 @@
 # Åpne punkter
 
 - [ ] 2026-12-06 [meg-gruppert-per-kort](968-2026-12-06-17-00-00-meg-gruppert-per-kort.md) — Anneli: bekreft i en ekte nettleser at grupperingen (egen Mastercard Premium-seksjon, American Express-seksjon med to separate Lagre-knapper) ser riktig ut og at alle Lagre-knappene fungerer
+- [ ] 2026-12-06 [meg-gruppert-per-kort](968-2026-12-06-17-00-00-meg-gruppert-per-kort.md) — Anneli: bekreft i en ekte nettleser at den nye "Trumf"-seksjonen viser riktig "ventende"-tall og at dens egen Lagre-knapp fungerer
 - [ ] 2026-12-06 [fly-premium-forsvant-data-fiks](969-2026-12-06-16-25-00-fly-premium-forsvant-data-fiks.md) — Anneli: sett riktig `bonuspoengSiste12Mnd`-startverdi via Meg → "Oppdater saldoer" (står nå på `0`, en plassholder etter dataretting, ikke det faktiske poengtallet)
 - [x] 2026-12-02 [meg-endre-oppsett-og-saldoer](990-2026-12-02-10-22-00-meg-endre-oppsett-og-saldoer.md) — `harFlyPremium` ble satt til `false` direkte i databasen for en test (2026-12-02) og aldri reversert, som gjorde at Fly Premium-kortet forsvant fra Hjem (løst 2026-12-06: satt tilbake til `true`, se [fly-premium-forsvant-data-fiks](969-2026-12-06-16-25-00-fly-premium-forsvant-data-fiks.md))
 

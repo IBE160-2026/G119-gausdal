@@ -76,3 +76,50 @@ verdien til `0` (plassholderen fra tidligere samme dag) etterpå.
 - Ikke pushet til GitHub ennå.
 
 Speiles i `issues.md`.
+
+## 2026-12-06 kl. 22:37 — Anneli Gausdal
+
+### Oppgave
+Fortsettelse: Trumf-kroner-feltet ("siden siste overføring") lå fortsatt i
+`SaldoForm`, og delte dermed knapp med Bonuspoeng i dag — samme uklarhet som
+Mastercard-poengene hadde før forrige økt. Koden for utskillingen var allerede
+skrevet fra en tidligere, avbrutt økt (ukommittert i arbeidskopien) da denne økten
+startet; denne økten fortsatte derfra.
+
+### Plan
+Samme utskillingsmønster som Amex-forbruket/Mastercard-poengene: ny, selvstendig
+`TrumfKronerForm` + `lagreTrumfKroner`-handling, egen "Trumf"-seksjon med egen
+"Lagre"-knapp. Trumf-kroner-feltet viser nå det samme "ventende"-tallet Hjems
+fremdriftsbar allerede regner ut riktig (restbeløp under 200-kroners-
+overføringsgrensen), ikke den rå, isolerte startverdien — så `(app)/meg/page.tsx`
+slår nå opp de samme to Trumf-satsene (`hentAktivSats`) og kaller samme
+`beregnOverfortOgVentendeTrumfPoeng` som Hjem bruker. `lagreTrumfKroner` trekker
+registrerte kjøps Trumf-historikk fra det innsendte beløpet før lagring (historikk
+slettes aldri, AR-6), noe som kan gjøre den lagrede startverdien negativ — tilsiktet,
+ikke en feil.
+
+Da jeg startet var koden (de to nye filene + endringene i page.tsx/saldo-form.tsx/
+oppsett/mal/handlinger.ts) allerede skrevet, men `tests/meg-page.test.ts` manglet
+mock for `poengtransaksjon.aggregate`/`hentAktivSats` (10 tester feilet) og én
+regresjonstest sjekket fortsatt mot den gamle plasseringen. Oppdaterte testen og la
+til en dedikert `tests/trumf-kroner-handlinger.test.ts` (4 tester, inkl. den
+negative-startverdi-casen), samme dekningsnivå som søsterfunksjonene fikk.
+
+### Resultat
+`npm run lint`/`tsc --noEmit` 0 feil, `npm test` 296/296 (opp fra 291, 5 nye: 4 for
+`lagreTrumfKroner` + 1 ny/1 oppdatert i `meg-page.test.ts`).
+
+**Landet i 1 commit** på `claude/eager-carson-eldvjj`: 4ec160f (kode + tester).
+Ingen Docker/nettleser-verifisering utført denne økten (ingen levende database
+tilgjengelig i denne sesjonen) — se åpent punkt under. Ingen spec-fil opprettet i
+`_bmad-output/implementation-artifacts/` for denne (ulikt de to foregående
+søsterendringene) — vurder å ettergodkjenne en hvis prosjektets BMAD-prosess krever
+det for innlevering.
+
+### Åpne punkter
+- Anneli bør selv bekrefte i en ekte nettleser (`docker compose up`) at den nye
+  "Trumf"-seksjonen viser riktig "ventende"-tall og at "Lagre"-knappen fungerer —
+  ikke verifisert mot en levende database denne økten.
+- Ikke pushet til GitHub ennå.
+
+Speiles i `issues.md`.

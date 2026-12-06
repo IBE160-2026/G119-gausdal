@@ -89,6 +89,18 @@ describe('RegistrerKjopSide (spec-2-5: "Nylige kjøp")', () => {
     expect(html).toContain('ca. 150 poeng');
   });
 
+  // Annelis forslag 2026-12-06: tilbake til Hjem fra Registrer kjøp, siden
+  // denne siden ligger utenfor (app)-rutegruppen og dermed ikke har
+  // fanelinjen å navigere tilbake med.
+  it('viser en lenke tilbake til Hjem', async () => {
+    findManyKjopMock.mockResolvedValueOnce([]);
+
+    const html = renderToStaticMarkup(await RegistrerKjopSide());
+
+    expect(html).toContain('href="/"');
+    expect(html).toContain('Tilbake til Hjem');
+  });
+
   it('rekkefølgen fra findMany bevares i rendret HTML (ingen omsortering/reversering)', async () => {
     findManyKjopMock.mockResolvedValueOnce([
       kjopRad({ id: 'kjop-1', butikk: 'KIWI' }),

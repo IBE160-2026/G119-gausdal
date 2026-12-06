@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { krevFullfortOppsett } from '../krev-sesjon';
 import { db } from '../db';
 import RegistrerKjopForm from './registrer-kjop-form';
@@ -50,6 +51,17 @@ export default async function RegistrerKjopSide() {
   return (
     <main className="skall-innhold skall-innhold--med-knapp-fast">
       <h1>Registrer kjøp</h1>
+
+      {/* Annelis forslag 2026-12-06: tilbake til Hjem -- denne siden ligger
+          UTENFOR (app)-rutegruppen (se kommentaren over komponenten) og har
+          derfor ingen fanelinje å navigere tilbake med. Samme
+          .knapp-sekundaer-stil som "Registrer kjøp"-lenken på Hjem/Kjøp,
+          ikke fast posisjonert (den faste bunnplassen er allerede
+          Lagre-knappens, .knapp-fast i RegistrerKjopForm). */}
+      <Link href="/" className="knapp-sekundaer">
+        Tilbake til Hjem
+      </Link>
+
       <RegistrerKjopForm
         kort={brukerKort.map((bk) => ({ id: bk.kort.id, navn: bk.kort.navn }))}
         butikker={butikker.map((butikk) => butikk.navn)}

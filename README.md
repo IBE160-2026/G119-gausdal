@@ -103,4 +103,5 @@ docs/       # PRD, vedlegg, prosessdokumentasjon
 - [`_bmad-output/planning-artifacts/epics.md`](_bmad-output/planning-artifacts/epics.md) — historiene (epics/stories) appen er bygget fra, med akseptansekriterier.
 - [`docs/vedlegg-satser.md`](docs/vedlegg-satser.md) / [`docs/verifiseringsliste.md`](docs/verifiseringsliste.md) — satsene appen bruker, og hvor sikre de er.
 - [`.logs/`](.logs/) — sesjonslogger: oppgave, plan og resultat for hver utviklingsøkt, per bruker.
-- `docs/prosess/README.md` — oversikt over hele prosessen fra idé til kode, inkl. eksempler på feil KI-generert kode som ble funnet og rettet (kommer i en senere historie i Epic 5 hvis den ikke allerede finnes når du leser dette).
+- [`docs/prosess/README.md`](docs/prosess/README.md) — oversikt over hele prosessen fra idé til kode, inkl. en FR-til-historie-til-commit-tabell og arkitekturvalgene med begrunnelse.
+- [`docs/testplan.md`](docs/testplan.md) — hva som er testet, hvordan, og resultatet.

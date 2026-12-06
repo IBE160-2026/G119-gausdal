@@ -149,4 +149,46 @@ describe('MegSide (spec-1-7/1-8)', () => {
 
     expect(html).not.toContain('Companion Ticket utløpsdato');
   });
+
+  // Annelis forslag 2026-12-06: informasjonen som fylles inn skal deles inn
+  // per kort -- Amex-forbruket (flyttet ut av SaldoForm) vises alltid
+  // sammen med Companion Ticket-utløpsdatoen under en egen "American
+  // Express"-seksjon, uavhengig av om Companion Ticket er valgt som mål.
+  it('viser "American Express"-seksjonen med Amex-forbruk-feltet alltid, uavhengig av Companion Ticket-valg', async () => {
+    findUniqueMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harCompanionTicket: false,
+      amexForbrukOre: 50_000_00,
+    });
+    findManyMock.mockResolvedValueOnce([]);
+
+    const html = renderToStaticMarkup(await MegSide());
+
+    expect(html).toContain('American Express (Amex Elite)');
+    expect(html).toContain('Amex-forbruk hittil i kalenderåret');
+    expect(html).toContain('value="50000"');
+  });
+
+  // Annelis forslag 2026-12-06: Mastercard-relaterte felt (Fly
+  // Premium-poengene) grupperes i et eget "Mastercard Premium"-fieldset i
+  // SaldoForm, bare vist/krevd når Fly Premium er valgt (uendret
+  // betingelse, bare ny visuell gruppering).
+  it('grupperer Fly Premium-poengfeltet under "Mastercard Premium" når Fly Premium er valgt', async () => {
+    findUniqueMock.mockResolvedValueOnce(BRUKER_PROFIL_BASE);
+    findManyMock.mockResolvedValueOnce([]);
+
+    const html = renderToStaticMarkup(await MegSide());
+
+    expect(html).toContain('<legend>Mastercard Premium</legend>');
+    expect(html).toContain('Poeng opptjent siste 12 måneder');
+  });
+
+  it('viser ikke "Mastercard Premium"-gruppen når Fly Premium ikke er valgt', async () => {
+    findUniqueMock.mockResolvedValueOnce({ ...BRUKER_PROFIL_BASE, harFlyPremium: false });
+    findManyMock.mockResolvedValueOnce([]);
+
+    const html = renderToStaticMarkup(await MegSide());
+
+    expect(html).not.toContain('Mastercard Premium');
+  });
 });

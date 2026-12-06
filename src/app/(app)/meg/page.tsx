@@ -6,6 +6,7 @@ import { harOpptjentCompanionTicket } from '../../../domain/companion-ticket';
 import LoggUtKnapp from './logg-ut-knapp';
 import SaldoForm from './saldo-form';
 import ByttPassordForm from './bytt-passord-form';
+import AmexForbrukForm from './amex-forbruk-form';
 import CompanionTicketForm from './companion-ticket-form';
 
 const AMEX_ELITE_KODE = 'amex-elite';
@@ -125,16 +126,19 @@ export default async function MegSide() {
         />
       </section>
 
-      {/* Annelis forslag 2026-12-06 (FR-19): egen, liten seksjon (ikke
-          bolted inn i SaldoForm) -- utløpsdatoen er bare relevant når
-          Companion Ticket faktisk er et valgt mål OG faktisk opptjent
-          (150 000 kr brukt på Amex), ikke bare et valgt mål. */}
-      {kanRedigereCompanionTicketUtlopsdato && (
-        <section>
-          <h2>Companion Ticket</h2>
+      {/* Annelis forslag 2026-12-06: Amex-forbruket og Companion
+          Ticket-utløpsdatoen hører sammen (begge American Express/Amex
+          Elite) -- derfor i samme seksjon, ikke spredt i SaldoForm og en
+          separat "Companion Ticket"-seksjon som før. Utløpsdato-feltet vises
+          bare når billetten faktisk er opptjent (150 000 kr brukt på Amex),
+          ikke bare når Companion Ticket er et valgt mål. */}
+      <section>
+        <h2>American Express (Amex Elite)</h2>
+        <AmexForbrukForm amexForbrukOre={brukerProfil.amexForbrukOre} />
+        {kanRedigereCompanionTicketUtlopsdato && (
           <CompanionTicketForm utlopsdato={datoTilStreng(brukerProfil.companionTicketUtlopsdato)} />
-        </section>
-      )}
+        )}
+      </section>
 
       <LoggUtKnapp />
     </main>

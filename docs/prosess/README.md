@@ -70,8 +70,8 @@ under, ikke oppfunnet.
 | FR-16 | Poengfordeling per kilde | 2.4 | `73400cb` |
 | FR-17 | Fremdriftsbar (overført/venter) | 3.1, 3.2 | `f6a864a`, `c0cd6eb` |
 | FR-18 | Halvveis-varsel | — | Ikke bygget (Epic 7) |
-| FR-19 | Companion Ticket | 1.6 (delvis) | `850918c` — vises på Hjem, ingen full sporing |
-| FR-20 | Fly Premium | 1.5, 1.6 (delvis) | `d149403`, `827dfc7` — nærmeste nivå regnes, ingen varsel-logikk |
+| FR-19 | Companion Ticket | 1.6, + (delvis) | `850918c`, `a439957` — forbruk spores (startverdi + registrerte Amex-kjøp) mot 150k/300k kr, ingen utløpsdato/varsel-logikk |
+| FR-20 | Fly Premium | 1.5, 1.6, + (delvis) | `d149403`, `827dfc7`, `a439957` — poeng spores (startverdi + registrerte Mastercard-kjøp) mot de fire nivåene, ingen varsel-logikk |
 | FR-21 | Tempo og prognose | — | Ikke bygget (Epic 7) |
 | FR-22 | Anbefaling før kjøp | 4.1, 4.2 | `da352bf`, `e9c7132` |
 | FR-23 | Akseptanse (Amex/Mastercard) | 4.1, 4.2 | `da352bf`, `e9c7132` |

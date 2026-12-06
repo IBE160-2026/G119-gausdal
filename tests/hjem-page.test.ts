@@ -11,12 +11,14 @@ const {
   findUniqueBrukerProfilMock,
   findManyBrukerKortMock,
   aggregateMock,
+  kjopAggregateMock,
   krevSesjonMock,
   hentAktivSatsMock,
 } = vi.hoisted(() => ({
   findUniqueBrukerProfilMock: vi.fn(),
   findManyBrukerKortMock: vi.fn(),
   aggregateMock: vi.fn(),
+  kjopAggregateMock: vi.fn(),
   krevSesjonMock: vi.fn(),
   hentAktivSatsMock: vi.fn(),
 }));
@@ -26,6 +28,9 @@ vi.mock('../src/app/db', () => ({
     brukerProfil: { findUnique: findUniqueBrukerProfilMock },
     brukerKort: { findMany: findManyBrukerKortMock },
     poengtransaksjon: { aggregate: aggregateMock },
+    // Annelis forslag 2026-12-06 (FR-19): Companion Ticket-forbruket
+    // regnes fra db.kjop.aggregate (SUM belopOre), ikke poengtransaksjon.
+    kjop: { aggregate: kjopAggregateMock },
   },
 }));
 
@@ -66,6 +71,7 @@ describe('HjemSide (Story 2.4, AR-6)', () => {
     findUniqueBrukerProfilMock.mockReset();
     findManyBrukerKortMock.mockReset();
     aggregateMock.mockReset();
+    kjopAggregateMock.mockReset();
     krevSesjonMock.mockReset();
     hentAktivSatsMock.mockReset();
     krevSesjonMock.mockResolvedValue({ user: { id: 'bruker-1' } });
@@ -74,6 +80,13 @@ describe('HjemSide (Story 2.4, AR-6)', () => {
         poengtype === 'TRUMF_TIL_EUROBONUS' ? TRUMF_TIL_EUROBONUS_SATS : TRUMF_OVERFORINGSGRENSE_SATS,
       ),
     );
+    // Standard-fallback for aggregat-kall utover de to (KORT/TRUMF) testene
+    // selv styrer med .mockResolvedValueOnce — det tredje poengtransaksjon-
+    // kallet (Mastercard-KORT-sum, Annelis forslag 2026-12-06) og
+    // kjop.aggregate (Amex-forbruk-sum) faller tilbake til dette, med
+    // mindre en test eksplisitt overstyrer.
+    aggregateMock.mockResolvedValue({ _sum: { poeng: 0, trumfKronerOre: 0 } });
+    kjopAggregateMock.mockResolvedValue({ _sum: { belopOre: 0 } });
   });
 
   it('"poeng nå" = bonuspoengIDag + SUM av KORT-Poengtransaksjon.poeng (ingen Trumf opptjent)', async () => {
@@ -242,5 +255,70 @@ describe('HjemSide (Story 2.4, AR-6)', () => {
     // Siden-kallet krasjer ikke, og "poeng nå" blir bare 500 (bonuspoengIDag),
     // ikke 500 + et Trumf-bidrag som ikke kunne regnes ut.
     expect(html).toContain('500');
+  });
+
+  // Annelis forslag 2026-12-06 (FR-19): Companion Ticket skal faktisk spore
+  // forbruk, ikke bare vise en fast "Spores."-tekst.
+  it('Companion Ticket: startverdi + SUM(belopOre) fra Amex-kjøp, nøyaktig på 150 000 kr', async () => {
+    findUniqueBrukerProfilMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harCompanionTicket: true,
+      amexForbrukOre: 100_000_00, // 100 000 kr startverdi
+    });
+    findManyBrukerKortMock.mockResolvedValueOnce([{ kort: { kode: 'amex-elite' } }]);
+    kjopAggregateMock.mockResolvedValueOnce({ _sum: { belopOre: 50_000_00 } }); // 50 000 kr fra registrerte kjøp
+
+    const html = renderToStaticMarkup(await HjemSide());
+
+    // 100 000 + 50 000 = 150 000 kr -- nøyaktig på grensen, 0 gjenstående.
+    expect(html).toContain('Du har nådd 150 000 kr brukt på Amex.');
+  });
+
+  it('Companion Ticket: under grensen viser gjenstående beløp', async () => {
+    findUniqueBrukerProfilMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harCompanionTicket: true,
+      amexForbrukOre: 0,
+    });
+    findManyBrukerKortMock.mockResolvedValueOnce([{ kort: { kode: 'amex-elite' } }]);
+    kjopAggregateMock.mockResolvedValueOnce({ _sum: { belopOre: 120_000_00 } }); // 120 000 kr
+
+    const html = renderToStaticMarkup(await HjemSide());
+
+    expect(html).toContain('120 000 kr brukt på Amex. 30 000 kr igjen til 150 000 kr.');
+  });
+
+  it('Companion Ticket skjules når brukeren ikke har Amex Elite (selv om harCompanionTicket er sann)', async () => {
+    findUniqueBrukerProfilMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harCompanionTicket: true,
+      amexForbrukOre: 200_000_00,
+    });
+    findManyBrukerKortMock.mockResolvedValueOnce([{ kort: { kode: 'mastercard-premium' } }]);
+
+    const html = renderToStaticMarkup(await HjemSide());
+
+    expect(html).not.toContain('Companion Ticket');
+  });
+
+  // Annelis forslag 2026-12-06 (FR-20): Fly Premium skal legge til KORT-poeng
+  // fra registrerte Mastercard Premium-kjøp, ikke bare den statiske
+  // startverdien.
+  it('Fly Premium: startverdi + SUM(KORT-poeng) fra Mastercard-kjøp', async () => {
+    findUniqueBrukerProfilMock.mockResolvedValueOnce({
+      ...BRUKER_PROFIL_BASE,
+      harFlyPremium: true,
+      bonuspoengSiste12Mnd: 50000,
+    });
+    findManyBrukerKortMock.mockResolvedValueOnce([{ kort: { kode: 'mastercard-premium' } }]);
+    aggregateMock
+      .mockResolvedValueOnce({ _sum: { poeng: 0 } }) // KORT-sum (poengNa)
+      .mockResolvedValueOnce({ _sum: { trumfKronerOre: 0 } }) // TRUMF-sum
+      .mockResolvedValueOnce({ _sum: { poeng: 30000 } }); // Mastercard-KORT-sum (Fly Premium)
+
+    const html = renderToStaticMarkup(await HjemSide());
+
+    // 50 000 + 30 000 = 80 000 -- nærmeste nivå er 125 000, 45 000 gjenstår.
+    expect(html).toContain('45 000 poeng igjen til 125 000.');
   });
 });

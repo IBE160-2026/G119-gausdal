@@ -3,6 +3,7 @@ import { krevSesjon } from '../krev-sesjon';
 import { db } from '../db';
 import { formaterTall } from '../norsk-format';
 import { nermesteFlyPremiumNiva } from '../../domain/fly-premium';
+import { nermesteCompanionTicketGrense } from '../../domain/companion-ticket';
 import { beregnOverfortOgVentendeTrumfPoeng } from '../../domain/trumf';
 import { hentAktivSats } from '../registrer-kjop/sats';
 import Hovedtallkort from '../components/hovedtallkort';
@@ -32,6 +33,8 @@ export default async function HjemSide() {
     trumfKronerSum,
     trumfTilEurobonusSats,
     overforingsgrenseSats,
+    amexForbrukSum,
+    mastercardKortpoengSum,
   ] = await Promise.all([
       db.brukerProfil.findUnique({ where: { brukerId } }),
       db.brukerKort.findMany({ where: { brukerId }, include: { kort: true } }),
@@ -50,6 +53,23 @@ export default async function HjemSide() {
       }),
       hentAktivSats('Trumf', 'TRUMF_TIL_EUROBONUS'),
       hentAktivSats('Trumf', 'TRUMF_OVERFORINGSGRENSE'),
+      // Annelis forslag 2026-12-06 (FR-19): Companion Ticket-forbruket skal
+      // spores -- startverdien pluss summen av BELØPET (ikke poeng, se
+      // domain/companion-ticket.ts) på alle registrerte kjøp gjort med Amex
+      // Elite (AR-6: aldri regnet om fra kjøpshistorikken på nytt utenom
+      // selve summeringen). Filtrert via relasjonen (`kort: { kode }`), ikke
+      // et eget, sekvensielt kort-oppslag først.
+      db.kjop.aggregate({
+        where: { brukerId, kort: { kode: AMEX_ELITE_KODE } },
+        _sum: { belopOre: true },
+      }),
+      // Samme forslag (FR-20): Fly Premium-poengene skal også telle med
+      // KORT-poeng fra registrerte kjøp gjort med Mastercard Premium, ikke
+      // bare den statiske startverdien som før.
+      db.poengtransaksjon.aggregate({
+        where: { kilde: 'KORT', kjop: { brukerId, kort: { kode: MASTERCARD_PREMIUM_KODE } } },
+        _sum: { poeng: true },
+      }),
     ]);
 
   // Skal ikke skje (layout.tsx redirecter ellers) — defensivt fallback i
@@ -93,11 +113,32 @@ export default async function HjemSide() {
     // Boundaries: hvis harFlyPremium er sann men bonuspoengSiste12Mnd
     // uventet er null (skal ikke skje, Story 1.5 krever verdien når
     // harFlyPremium er sann), behandles den som 0 i stedet for å krasje.
-    const { niva, gjenstaende } = nermesteFlyPremiumNiva(brukerProfil.bonuspoengSiste12Mnd ?? 0);
+    // Annelis forslag 2026-12-06: legger til KORT-poeng fra registrerte
+    // Mastercard Premium-kjøp, ikke bare den statiske startverdien.
+    const flyPremiumPoengTotal =
+      (brukerProfil.bonuspoengSiste12Mnd ?? 0) + (mastercardKortpoengSum._sum.poeng ?? 0);
+    const { niva, gjenstaende } = nermesteFlyPremiumNiva(flyPremiumPoengTotal);
     flyPremiumStatus =
       gjenstaende > 0
         ? `${formaterTall(gjenstaende)} poeng igjen til ${formaterTall(niva)}.`
         : `Du har nådd ${formaterTall(niva)} poeng.`;
+  }
+
+  let companionTicketStatus = '';
+  if (visCompanionTicket) {
+    // Annelis forslag 2026-12-06 (FR-19): forbruket spores nå faktisk, i
+    // stedet for en fast "Spores."-tekst. Startverdi + SUM(belopOre) fra
+    // registrerte Amex Elite-kjøp -- bevisst IKKE ekte Amex-forbruk (Amex
+    // kan brukes steder appen ikke registrerer kjøp i), en kjent,
+    // akseptert avgrensning (se spec).
+    const amexForbrukTotalOre = (brukerProfil.amexForbrukOre ?? 0) + (amexForbrukSum._sum.belopOre ?? 0);
+    const { grenseOre, gjenstaendeOre } = nermesteCompanionTicketGrense(amexForbrukTotalOre);
+    const forbrukKr = formaterTall(Math.floor(amexForbrukTotalOre / 100));
+    const grenseKr = formaterTall(Math.floor(grenseOre / 100));
+    companionTicketStatus =
+      gjenstaendeOre > 0
+        ? `${forbrukKr} kr brukt på Amex. ${formaterTall(Math.floor(gjenstaendeOre / 100))} kr igjen til ${grenseKr} kr. Utløpsdato er ikke spores ennå.`
+        : `Du har nådd ${grenseKr} kr brukt på Amex. Utløpsdato er ikke spores ennå.`;
   }
 
   return (
@@ -125,11 +166,7 @@ export default async function HjemSide() {
           status={`${formaterTall(poengNa)} av ${formaterTall(poengmal)} poeng.`}
         />
 
-        {/* Boundaries: ingen utløpsdato — FR-19s dato er ikke fanget noe
-            sted i skjemaet før Story 7.1 bygger det. */}
-        {visCompanionTicket && (
-          <Malkort tittel="Companion Ticket" status="Spores. Ingen utløpsdato registrert ennå." />
-        )}
+        {visCompanionTicket && <Malkort tittel="Companion Ticket" status={companionTicketStatus} />}
 
         {visFlyPremium && <Malkort tittel="Fly Premium" status={flyPremiumStatus} />}
       </div>

@@ -230,6 +230,26 @@ h1 {
   border-radius: var(--rounded-md);
 }
 
+/* Annelis forslag 2026-12-06: lett tekstlenke for "Tilbake til Hjem" på
+   Registrer kjøp (src/app/registrer-kjop/page.tsx) -- ba eksplisitt om en
+   MINDRE knapp enn .knapp-sekundaer over. Ingen bakgrunn/kant (ser dermed
+   mindre ut enn en full knapp), men samme --spacing-tap-min-høyde som
+   .knapp-sekundaer beholdes for selve trykkflaten (padding, ikke synlig
+   boks) -- WCAG-trykkflatekravet gjelder uansett visuell størrelse. */
+.lenke-tilbake {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--spacing-tap-min);
+  margin-top: var(--spacing-2);
+  padding: var(--spacing-1) 0;
+  color: var(--farge-accent);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-meta);
+  text-decoration: none;
+}
+
 /* Story 1.6: Hjems hovedtall-kort, se
    src/app/components/hovedtallkort.tsx. Samme kort-oppskrift som
    DESIGN.mds components.card (surface-raised, rounded/md, spacing/4). */

@@ -54,11 +54,10 @@ export default async function RegistrerKjopSide() {
 
       {/* Annelis forslag 2026-12-06: tilbake til Hjem -- denne siden ligger
           UTENFOR (app)-rutegruppen (se kommentaren over komponenten) og har
-          derfor ingen fanelinje å navigere tilbake med. Samme
-          .knapp-sekundaer-stil som "Registrer kjøp"-lenken på Hjem/Kjøp,
-          ikke fast posisjonert (den faste bunnplassen er allerede
-          Lagre-knappens, .knapp-fast i RegistrerKjopForm). */}
-      <Link href="/" className="knapp-sekundaer">
+          derfor ingen fanelinje å navigere tilbake med. Lett tekstlenke
+          (.lenke-tilbake), ikke en full .knapp-sekundaer -- Anneli ba
+          eksplisitt om en mindre knapp enn den første versjonen. */}
+      <Link href="/" className="lenke-tilbake">
         Tilbake til Hjem
       </Link>
 
